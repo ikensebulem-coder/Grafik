@@ -5,7 +5,6 @@ const ASSETS = [
   './app.js?v=11'
 ];
 
-
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
