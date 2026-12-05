@@ -6,9 +6,11 @@
   <title>ВПС</title>
   <style>
     * { box-sizing: border-box; font-family: Arial, sans-serif; }
-    body { margin: 0; padding: 12px; padding-bottom: 64px; background: #f2f4f7; color: #202124; }
-    .viewer-hint { display: none; background: #fef7e0; border: 1px solid #f9ab00; color: #202124; padding: 10px 12px; border-radius: 6px; margin-bottom: 10px; font-size: 14px; line-height: 1.4; font-weight: bold; text-align: center; }
-    .view-badge { display: none; width: 100%; font-size: 14px; line-height: 1.4; font-weight: bold; color: #174ea6; background: #e8f0fe; border: 2px solid #1a73e8; padding: 8px 12px; border-radius: 6px; text-align: center; margin-bottom: 6px; }
+    html, body { height: 100%; overflow: hidden; }
+    body { margin: 0; padding: 12px; padding-bottom: 58px; background: #f2f4f7; color: #202124; display: flex; flex-direction: column; }
+    .viewer-hint { display: none; background: #fef7e0; border: 1px solid #f9ab00; color: #202124; padding: 10px 12px; border-radius: 6px; margin-bottom: 8px; font-size: 14px; line-height: 1.4; font-weight: bold; text-align: center; flex-shrink: 0; }
+    .view-badge { display: none; width: 100%; font-size: 14px; line-height: 1.4; font-weight: bold; color: #174ea6; background: #e8f0fe; border: 2px solid #1a73e8; padding: 8px 12px; border-radius: 6px; text-align: center; margin-bottom: 6px; flex-shrink: 0; }
+    .top-fixed-area { flex-shrink: 0; background: #f2f4f7; z-index: 20; }
     .top-status-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 2px 6px 6px; min-height: 30px; }
     #syncStatus { font-size: 12px; line-height: 1.15; color: #1a73e8; font-weight: bold; white-space: pre-line; text-align: left; }
     .edit-control-group { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
@@ -34,21 +36,18 @@
     .modal-btn { border: none; border-radius: 6px; padding: 8px 16px; font-size: 14px; font-weight: bold; cursor: pointer; }
     .modal-btn-cancel { background: #f1f3f4; color: #3c4043; }
     .modal-btn-ok { background: #1a73e8; color: #ffffff; }
-    .floating-header-wrap { display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 999; background: #eef1f5; border-left: 2px solid #5f6368; border-right: 2px solid #5f6368; border-bottom: 2px solid #5f6368; box-shadow: 0 2px 6px rgba(0,0,0,0.16); overflow: hidden; }
-    .floating-header-inner { display: flex; width: max-content; }
-    .floating-header-cell { height: 42px; padding: 5px 4px; width: 100px; min-width: 100px; max-width: 100px; font-family: Arial, sans-serif; font-size: 14px; font-weight: bold; color: #202124; background: #eef1f5; border-right: 1px solid #80868b; display: flex; align-items: center; justify-content: center; text-align: center; white-space: nowrap; flex-shrink: 0; }
-    .floating-header-cell:first-child { position: sticky; left: 0; z-index: 10; width: 115px; min-width: 115px; max-width: 115px; border-right: 2px solid #5f6368; }
-    .vps-pill-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; padding: 8px 12px; background: linear-gradient(to top, rgba(242,244,247,0.98) 75%, rgba(242,244,247,0)); }
+    .vps-pill-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; padding: 8px 12px; background: #f2f4f7; }
     .vps-pill-btn { width: 100%; height: 42px; background: #1a73e8; color: #ffffff; border: none; border-radius: 999px; font-size: 15px; font-weight: bold; letter-spacing: 0.4px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 3px 10px rgba(26, 115, 232, 0.32); -webkit-tap-highlight-color: transparent; }
     .vps-pill-btn:active { background: #1557b0; }
     .vps-pill-btn.secondary { background: #e8ecf1; color: #202124; box-shadow: none; border: 1px solid #cfd5dd; }
-    .vps-sheet { display: flex; flex-direction: column; position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; z-index: 9995; background: #f5f7fa; padding: 14px 12px 14px; overflow: hidden; transform: translate3d(0, 100%, 0); visibility: hidden; pointer-events: none; transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.38s; will-change: transform; }
+    .vps-pill-btn.secondary:active { background: #dce2ea; }
+    .vps-sheet { display: flex; flex-direction: column; position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; z-index: 9995; background: #f5f7fa; padding: 10px 12px 12px; overflow: hidden; transform: translate3d(0, 100%, 0); visibility: hidden; pointer-events: none; transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.38s; will-change: transform; }
     .vps-sheet.open { transform: translate3d(0, 0, 0); visibility: visible; pointer-events: auto; transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s; }
+    .vps-verse-box { text-align: center; padding: 2px 8px 8px; flex-shrink: 0; }
+    .vps-verse-ref { font-size: 14px; font-weight: bold; color: #202124; margin-bottom: 2px; }
+    .vps-verse-text { font-size: 13px; color: #3c4043; font-style: italic; line-height: 1.25; }
     .vps-sheet-handle { width: 42px; height: 4px; background: #cbd2d9; border-radius: 4px; margin: 0 auto 8px; flex-shrink: 0; }
-    .vps-sheet-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid #d8dee6; flex-shrink: 0; }
-    .vps-sheet-title { font-size: 18px; font-weight: bold; color: #202124; }
-    .vps-close-btn { background: #1a73e8; color: #ffffff; border: none; border-radius: 999px; padding: 7px 16px; font-size: 13.5px; font-weight: bold; cursor: pointer; }
-    .vps-close-btn:active { background: #1557b0; }
+    .vps-sheet-top-bar { padding-bottom: 10px; flex-shrink: 0; }
     #scroll2 { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-x: auto; overflow-y: auto; }
     #table2 { height: 100%; min-height: 100%; }
     #table2 tr:nth-child(2) td { height: 76px; }
@@ -56,14 +55,15 @@
     #table2 tr:nth-child(3) td.tema-cell { height: 100%; }
     #table2 .tema-editor { height: 100%; min-height: 160px; }
     .vps-sheet-footer { padding-top: 10px; flex-shrink: 0; }
-    .section { background: #fafbfc; border: 1px solid #dadce0; border-radius: 8px; padding: 10px; margin-bottom: 12px; }
-    .scroll-container { overflow-x: auto; -webkit-overflow-scrolling: touch; transform: translateZ(0); border: 2px solid #5f6368; position: relative; background: #fcfcfd; }
+    .section { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fafbfc; border: 1px solid #dadce0; border-radius: 8px; padding: 10px; margin-bottom: 0; }
+    .scroll-container { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 2px solid #5f6368; position: relative; background: #fcfcfd; }
+    #scroll1 { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; }
     table { border-collapse: separate; border-spacing: 0; width: max-content; font-family: Arial, sans-serif; font-size: 14px; }
     th, td { border-right: 1px solid #80868b; border-bottom: 1px solid #80868b; padding: 5px 4px; width: 100px; min-width: 100px; max-width: 100px; white-space: pre-line; word-break: break-word; font-family: Arial, sans-serif; font-size: 14px; background: #fcfcfd; text-align: center; vertical-align: middle; }
-    th { background: #eef1f5; position: sticky; top: 0; z-index: 2; font-weight: bold; border-bottom: 2px solid #5f6368; line-height: 1.35; }
-    td:first-child, th:first-child { position: sticky; left: 0; width: 115px; min-width: 115px; max-width: 115px; padding: 5px 4px; white-space: pre-line; word-break: break-word; font-size: 14px; border-right: 2px solid #5f6368; text-align: center; vertical-align: middle; }
+    th { background: #eef1f5; position: -webkit-sticky; position: sticky; top: 0; z-index: 6; font-weight: bold; border-bottom: 2px solid #5f6368; line-height: 1.35; }
+    td:first-child, th:first-child { position: -webkit-sticky; position: sticky; left: 0; width: 115px; min-width: 115px; max-width: 115px; padding: 5px 4px; white-space: pre-line; word-break: break-word; font-size: 14px; border-right: 2px solid #5f6368; text-align: center; vertical-align: middle; }
     td:first-child { z-index: 3; font-weight: 500; background-color: #f9f3e6; border-bottom: 1px solid #80868b; }
-    th:first-child { z-index: 4; background-color: #eef1f5; color: #202124; border-bottom: 2px solid #5f6368; }
+    th:first-child { top: 0; z-index: 8; background-color: #eef1f5; color: #202124; border-bottom: 2px solid #5f6368; }
     #table1 tr:first-child th, #table1 tr.sub-header-row td, #table2 tr:first-child th, #table1 tr:first-child th:first-child, #table1 tr.sub-header-row td:first-child, #table2 tr:first-child th:first-child { height: 42px; min-height: 42px; max-height: 42px; background-color: #eef1f5; color: #202124; font-weight: bold; border-bottom: 2px solid #5f6368; line-height: 1.3; white-space: nowrap; }
     #table2 tr:first-child th { text-align: center !important; vertical-align: top !important; padding-top: 4px; white-space: pre-line; }
     #table2 tr:first-child th:first-child { vertical-align: middle !important; padding-top: 5px; }
@@ -86,9 +86,11 @@
     body.apk-mode { padding-top: 78px !important; }
     body.apk-mode .vps-sheet { padding-top: 78px !important; }
     @media (max-width: 600px) {
-      body { padding: 2px; padding-top: 78px !important; padding-bottom: 58px; background: #f2f4f7; }
+      body { padding: 2px; padding-top: 78px !important; padding-bottom: 54px; background: #f2f4f7; }
       body.apk-mode { padding-top: 78px !important; }
-      .vps-sheet { padding: 10px 6px 12px; padding-top: 78px !important; background: #f5f7fa; }
+      .vps-sheet { padding: 8px 6px 10px; padding-top: 78px !important; background: #f5f7fa; }
+      .vps-verse-ref { font-size: 13.5px; }
+      .vps-verse-text { font-size: 12.5px; }
       .viewer-hint { margin: 4px; border-radius: 4px; }
       .top-status-row { padding: 0 6px 4px; min-height: 30px; }
       #syncStatus { font-size: 11px; line-height: 1.15; }
@@ -101,18 +103,15 @@
       body.apk-mode #syncStatus { font-size: 11.5px; }
       body.apk-mode .switch-label { font-size: 11.5px; }
       .offline-btn { width: auto !important; min-width: 124px !important; margin-right: 0 !important; padding: 4px 6px !important; font-size: 10px !important; line-height: 1.15 !important; border-radius: 7px !important; }
-      .section { border: none; border-radius: 0; padding: 2px 0; margin-bottom: 10px; background: transparent; }
-      .vps-pill-bar { padding: 6px 8px; background: linear-gradient(to top, rgba(242,244,247,0.98) 75%, rgba(242,244,247,0)); }
+      .section { border: none; border-radius: 0; padding: 2px 0; margin-bottom: 0; background: transparent; }
+      .vps-pill-bar { padding: 6px 8px; background: #f2f4f7; }
       .vps-pill-btn { height: 40px; font-size: 14.5px; }
-      th, td, .floating-header-cell { width: 88px; min-width: 88px; max-width: 88px; padding: 5px 2px; }
-      td:first-child, th:first-child, .floating-header-cell:first-child { width: 92px; min-width: 92px; max-width: 92px; padding: 4px 2px; }
+      th, td { width: 88px; min-width: 88px; max-width: 88px; padding: 5px 2px; }
+      td:first-child, th:first-child { width: 92px; min-width: 92px; max-width: 92px; padding: 4px 2px; }
     }
   </style>
 </head>
 <body>
-  <div id="floatingHeader1" class="floating-header-wrap">
-    <div id="floatingHeaderInner1" class="floating-header-inner"></div>
-  </div>
   <div id="viewerHint" class="viewer-hint">Чтобы таблицы прокручивались синхронно, откройте этот файл через любой браузер.</div>
   <div id="viewBadge" class="view-badge"></div>
   <div id="confirmModal" class="modal-backdrop" onclick="closeDownloadModal()">
@@ -135,32 +134,37 @@
     </div>
   </div>
   <div id="vpsSheet" class="vps-sheet">
+    <div class="vps-verse-box">
+      <div class="vps-verse-ref">Матфея 28:19</div>
+      <div class="vps-verse-text">"Поэтому идите и во всех народах подготавливайте учеников..."</div>
+    </div>
     <div class="vps-sheet-handle"></div>
-    <div class="vps-sheet-header">
-      <span class="vps-sheet-title">ВПС</span>
-      <button type="button" class="vps-close-btn" onclick="closeVpsSheet(false)">Закрыть</button>
+    <div class="vps-sheet-top-bar">
+      <button type="button" class="vps-pill-btn secondary" onclick="closeVpsSheet(false)">▼ Свернуть ВПС</button>
     </div>
     <div class="scroll-container" id="scroll2"><table id="table2"></table></div>
     <div class="vps-sheet-footer">
       <button type="button" class="vps-pill-btn secondary" onclick="closeVpsSheet(false)">▼ Свернуть ВПС</button>
     </div>
   </div>
-  <div class="top-status-row">
-    <div id="syncStatus">Загрузка...</div>
-    <div id="editControlGroup" class="edit-control-group">
-      <span class="switch-label">Редактировать таблицу</span>
-      <div id="editToggleBtn" class="edit-switch-wrap" role="switch" aria-checked="false" onclick="toggleEditMode()">
-        <span class="switch-track"><span class="switch-thumb"></span></span>
+  <div class="top-fixed-area">
+    <div class="top-status-row">
+      <div id="syncStatus">Загрузка...</div>
+      <div id="editControlGroup" class="edit-control-group">
+        <span class="switch-label">Редактировать таблицу</span>
+        <div id="editToggleBtn" class="edit-switch-wrap" role="switch" aria-checked="false" onclick="toggleEditMode()">
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </div>
       </div>
     </div>
-  </div>
-  <div class="header-bar">
-    <div class="header-left">
-      <span id="lastUpdatedDate" class="last-updated-date"></span>
-      <span id="lastUpdatedNote" class="last-updated-note"></span>
-    </div>
-    <div class="header-right">
-      <button id="downloadOfflineBtn" class="offline-btn" onclick="openDownloadModal()">Скачать для просмотра<br>без интернета</button>
+    <div class="header-bar">
+      <div class="header-left">
+        <span id="lastUpdatedDate" class="last-updated-date"></span>
+        <span id="lastUpdatedNote" class="last-updated-note"></span>
+      </div>
+      <div class="header-right">
+        <button id="downloadOfflineBtn" class="offline-btn" onclick="openDownloadModal()">Скачать для просмотра<br>без интернета</button>
+      </div>
     </div>
   </div>
 
@@ -168,6 +172,6 @@
   <div class="vps-pill-bar">
     <button type="button" class="vps-pill-btn" onclick="openVpsSheet()">▲ График ВПС</button>
   </div>
-  <script src="app.js?v=20"></script>
+  <script src="app.js?v=23"></script>
 </body>
 </html>
