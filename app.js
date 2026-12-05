@@ -2,11 +2,11 @@ const API_HOST = ['script', 'google', 'com'].join('.');
 const API_URL = 'https://' + API_HOST + '/macros/s/AKfycbx6nli0VU42FJwE72gfOK4M_Lg0Vd1qftDqaX5WLBa6oUuyEqltuZJYePjubzUAG3XnDg/exec';
 
 const isApkApp = /wv\)|Median|GoNative|WebIntoApp/i.test(navigator.userAgent) || window.location.protocol === 'file:';
-const EDITOR_KEY_STORAGE = 'grafik_editor_secret_v2', EXPECTED_SECRET = '8482', CACHE_KEY = 'gas_dual_tables_cache_v69', OFFLINE_SNAPSHOT = null;
+const EDITOR_KEY_STORAGE = 'grafik_editor_secret_v2', EXPECTED_SECRET = '8482', CACHE_KEY = 'gas_dual_tables_cache_v70', OFFLINE_SNAPSHOT = null;
 let editorSecret = '';
 try { editorSecret = localStorage.getItem(EDITOR_KEY_STORAGE) || ''; } catch (e) {}
 let isViewOnlyMode = (editorSecret !== EXPECTED_SECRET), isForceReadOnly = false, isEditEnabled = false;
-let cachedData = null, activeScroller = null, scrollUnlockTimer = null, scrollRafPending = false, cachedMetrics = null, isSyncing = false;
+let cachedData = null, activeScroller = null, scrollUnlockTimer = null, scrollRafPending = false, cachedMetrics = null, isSyncing = false, vpsActiveCol = -1;
 const MONTHS_RU = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 
 function normalizeHeaderKey(headerText) { return String(headerText || '').trim().replace(/\s+/g, ' '); }
@@ -50,7 +50,7 @@ function applyEditModeState(enabled) {
   if (cachedData) {
     const s1Left = document.getElementById('scroll1').scrollLeft, s2Left = document.getElementById('scroll2').scrollLeft;
     renderTable('table1', cachedData.table1, 1);
-    renderTable('table2', cachedData.table2, 2);
+    vpsActiveCol = renderTable('table2', cachedData.table2, 2);
     cachedMetrics = null;
     document.getElementById('scroll1').scrollLeft = s1Left;
     document.getElementById('scroll2').scrollLeft = s2Left;
@@ -76,6 +76,31 @@ function submitSecretCode() {
     try { localStorage.setItem(EDITOR_KEY_STORAGE, editorSecret); } catch (e) {}
     isViewOnlyMode = false; closeSecretModal(); applyEditModeState(true);
   } else if (input) { input.value = ''; input.placeholder = 'Неверный код'; input.focus(); }
+}
+
+function openVpsSheet() {
+  const backdrop = document.getElementById('vpsSheetBackdrop');
+  const sheet = document.getElementById('vpsSheet');
+  if (backdrop) backdrop.classList.add('open');
+  if (sheet) sheet.classList.add('open');
+  setTimeout(() => {
+    cachedMetrics = null;
+    if (vpsActiveCol > 0) {
+      scrollToWeekColumn('scroll2', 'table2', vpsActiveCol);
+    }
+    const s1 = document.getElementById('scroll1');
+    const s2 = document.getElementById('scroll2');
+    if (s1 && s2 && s1.scrollLeft > 1) {
+      syncSmartScroll(s1, 's1', s2, 's2');
+    }
+  }, 60);
+}
+
+function closeVpsSheet() {
+  const backdrop = document.getElementById('vpsSheetBackdrop');
+  const sheet = document.getElementById('vpsSheet');
+  if (backdrop) backdrop.classList.remove('open');
+  if (sheet) sheet.classList.remove('open');
 }
 
 function getCurrentWeekLabel(tableIndex) {
@@ -260,11 +285,12 @@ function applyData(data, preserveScroll) {
   const s1Left = preserveScroll ? document.getElementById('scroll1').scrollLeft : 0, s2Left = preserveScroll ? document.getElementById('scroll2').scrollLeft : 0;
   cachedData = data;
   renderLastUpdated(data.lastUpdated || '');
-  const col1 = renderTable('table1', data.table1, 1), col2 = renderTable('table2', data.table2, 2);
+  const col1 = renderTable('table1', data.table1, 1);
+  vpsActiveCol = renderTable('table2', data.table2, 2);
   cachedMetrics = null;
   setTimeout(() => {
     if (preserveScroll) { document.getElementById('scroll1').scrollLeft = s1Left; document.getElementById('scroll2').scrollLeft = s2Left; }
-    else { scrollToWeekColumn('scroll1', 'table1', col1); scrollToWeekColumn('scroll2', 'table2', col2); }
+    else { scrollToWeekColumn('scroll1', 'table1', col1); scrollToWeekColumn('scroll2', 'table2', vpsActiveCol); }
     getTableMetrics();
   }, 50);
   const dlBtn = document.getElementById('downloadOfflineBtn');
