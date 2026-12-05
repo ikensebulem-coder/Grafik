@@ -2,11 +2,11 @@ const API_HOST = ['script', 'google', 'com'].join('.');
 const API_URL = 'https://' + API_HOST + '/macros/s/AKfycbx6nli0VU42FJwE72gfOK4M_Lg0Vd1qftDqaX5WLBa6oUuyEqltuZJYePjubzUAG3XnDg/exec';
 
 const isApkApp = /wv\)|Median|GoNative|WebIntoApp/i.test(navigator.userAgent) || window.location.protocol === 'file:';
-const EDITOR_KEY_STORAGE = 'grafik_editor_secret_v2', EXPECTED_SECRET = '8482', CACHE_KEY = 'gas_dual_tables_cache_v66', OFFLINE_SNAPSHOT = null;
+const EDITOR_KEY_STORAGE = 'grafik_editor_secret_v2', EXPECTED_SECRET = '8482', CACHE_KEY = 'gas_dual_tables_cache_v68', OFFLINE_SNAPSHOT = null;
 let editorSecret = '';
 try { editorSecret = localStorage.getItem(EDITOR_KEY_STORAGE) || ''; } catch (e) {}
 let isViewOnlyMode = (editorSecret !== EXPECTED_SECRET), isForceReadOnly = false, isEditEnabled = false;
-let cachedData = null, activeScroller = null, scrollUnlockTimer = null, scrollRafPending = false, cachedMetrics = null, isSyncing = false;
+let cachedData = null, activeScroller = null, scrollUnlockTimer = null, scrollRafPending = false, cachedMetrics = null, isSyncing = false, stickyRafPending = false;
 const MONTHS_RU = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 
 function normalizeHeaderKey(headerText) { return String(headerText || '').trim().replace(/\s+/g, ' '); }
@@ -54,6 +54,8 @@ function applyEditModeState(enabled) {
     cachedMetrics = null;
     document.getElementById('scroll1').scrollLeft = s1Left;
     document.getElementById('scroll2').scrollLeft = s2Left;
+    buildFloatingHeader1();
+    updateStickyDateHeaders();
   }
 }
 
@@ -85,6 +87,68 @@ function getCurrentWeekLabel(tableIndex) {
   return `${targetDate.getDate()} ${MONTHS_RU.at(targetDate.getMonth())}`;
 }
 
+function buildFloatingHeader1() {
+  const t1 = document.getElementById('table1');
+  const inner = document.getElementById('floatingHeaderInner1');
+  if (!t1 || !inner) return;
+  const ths = t1.querySelectorAll('tr:first-child th');
+  inner.innerHTML = '';
+  ths.forEach(th => {
+    const div = document.createElement('div');
+    div.className = 'floating-header-cell';
+    div.textContent = th.textContent;
+    inner.appendChild(div);
+  });
+  syncFloatingHeader1Scroll();
+}
+
+function syncFloatingHeader1Scroll() {
+  const s1 = document.getElementById('scroll1');
+  const inner = document.getElementById('floatingHeaderInner1');
+  if (!s1 || !inner) return;
+  const cells = inner.children;
+  const offset = s1.scrollLeft;
+  for (let i = 1; i < cells.length; i++) {
+    cells[i].style.transform = `translateX(${-offset}px)`;
+  }
+}
+
+function updateStickyDateHeaders() {
+  const t1 = document.getElementById('table1');
+  const s1 = document.getElementById('scroll1');
+  const wrap = document.getElementById('floatingHeader1');
+  if (!t1 || !s1 || !wrap) return;
+  const rect = t1.getBoundingClientRect();
+  const sRect = s1.getBoundingClientRect();
+  const h = 42;
+  if (rect.top < 0 && rect.bottom > h) {
+    wrap.style.display = 'block';
+    wrap.style.left = Math.max(0, sRect.left) + 'px';
+    wrap.style.width = sRect.width + 'px';
+    syncFloatingHeader1Scroll();
+  } else {
+    wrap.style.display = 'none';
+  }
+}
+
+function initStickyHeaders() {
+  const s1 = document.getElementById('scroll1');
+  if (s1) {
+    s1.addEventListener('scroll', syncFloatingHeader1Scroll, { passive: true });
+  }
+  const onScrollOrResize = () => {
+    if (!stickyRafPending) {
+      stickyRafPending = true;
+      requestAnimationFrame(() => {
+        updateStickyDateHeaders();
+        stickyRafPending = false;
+      });
+    }
+  };
+  window.addEventListener('scroll', onScrollOrResize, { passive: true });
+  window.addEventListener('resize', onScrollOrResize, { passive: true });
+}
+
 function renderTable(tableId, rows, tableIndex) {
   const table = document.getElementById(tableId);
   table.innerHTML = '';
@@ -94,7 +158,7 @@ function renderTable(tableId, rows, tableIndex) {
   const recentEdits = (cachedData && cachedData.recentEdits) ? cachedData.recentEdits : {};
   const canEdit = !isViewOnlyMode && !isForceReadOnly && !OFFLINE_SNAPSHOT && isEditEnabled;
   const headerRow = rows.at(0) || [], nowMs = Date.now(), mappedRows = rows.map((row, idx) => ({ row, origIdx: idx }));
-    const swapRaspAndZakl = (startIdx, endIdx) => {
+  const swapRaspAndZakl = (startIdx, endIdx) => {
     let raspIdx = -1;
     let zaklIdx = -1;
     for (let i = startIdx; i < endIdx; i++) {
@@ -266,6 +330,8 @@ function applyData(data, preserveScroll) {
     if (preserveScroll) { document.getElementById('scroll1').scrollLeft = s1Left; document.getElementById('scroll2').scrollLeft = s2Left; }
     else { scrollToWeekColumn('scroll1', 'table1', col1); scrollToWeekColumn('scroll2', 'table2', col2); }
     getTableMetrics();
+    buildFloatingHeader1();
+    updateStickyDateHeaders();
   }, 50);
   const dlBtn = document.getElementById('downloadOfflineBtn');
   if (dlBtn) { if (OFFLINE_SNAPSHOT || isApkApp) dlBtn.style.display = 'none'; else dlBtn.style.display = 'inline-block'; }
@@ -281,6 +347,7 @@ function downloadOfflineFile() {
   const stamp = `${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
   const snapshotPayload = JSON.stringify({ savedAt: stamp, data: cachedData }).replace(/<\/script>/gi, '<\\/script>');
   const cloneDoc = document.documentElement.cloneNode(true);
+  const cloneFloat = cloneDoc.querySelector('#floatingHeader1'); if (cloneFloat) cloneFloat.style.display = 'none';
   const cloneHint = cloneDoc.querySelector('#viewerHint'); if (cloneHint) cloneHint.style.display = 'block';
   const cloneEditBtn = cloneDoc.querySelector('#editToggleBtn'); if (cloneEditBtn) cloneEditBtn.style.display = 'none';
   const cloneModal = cloneDoc.querySelector('#confirmModal'); if (cloneModal) cloneModal.style.display = 'none';
@@ -347,6 +414,7 @@ function loadTables() {
 function bootApp() {
   if (isApkApp) document.body.classList.add('apk-mode');
   initScrollSync();
+  initStickyHeaders();
   const input = document.getElementById('secretCodeInput');
   if (input) input.addEventListener('keydown', e => { if (e.key === 'Enter') submitSecretCode(); });
   loadTables();
