@@ -2,10 +2,11 @@ const API_HOST = ['script', 'google', 'com'].join('.');
 const API_URL = 'https://' + API_HOST + '/macros/s/AKfycbx6nli0VU42FJwE72gfOK4M_Lg0Vd1qftDqaX5WLBa6oUuyEqltuZJYePjubzUAG3XnDg/exec';
 
 const isApkApp = /wv\)|Median|GoNative|WebIntoApp/i.test(navigator.userAgent) || window.location.protocol === 'file:';
-const EDITOR_KEY_STORAGE = 'grafik_editor_secret_v2', EXPECTED_SECRET = '8482', CACHE_KEY = 'gas_dual_tables_cache_v83', OFFLINE_SNAPSHOT = null;
+const EDITOR_KEY_STORAGE = 'grafik_editor_secret_v2', EXPECTED_SECRET = '8482', CACHE_KEY = 'gas_dual_tables_cache_v86', OFFLINE_SNAPSHOT = null;
 let editorSecret = '';
 try { editorSecret = localStorage.getItem(EDITOR_KEY_STORAGE) || ''; } catch (e) {}
-let isViewOnlyMode = (editorSecret !== EXPECTED_SECRET), isForceReadOnly = false, isEditEnabled = false;
+let isViewOnlyMode = (editorSecret !== EXPECTED_SECRET), isForceReadOnly = false;
+let isEditEnabled1 = false, isEditEnabled2 = false, pendingEditTable = 0;
 let cachedData = null, isSyncing = false, mainActiveCol = -1, vpsActiveCol = -1;
 const colSliderState = { table1: { idx: 0, max: 0 }, table2: { idx: 0, max: 0 } };
 const MONTHS_RU = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
@@ -50,58 +51,111 @@ function resetToCurrentWeeks(instant) {
 }
 
 function updateEditToggleUI() {
-  const btn = document.getElementById('editToggleBtn');
-  const group = document.getElementById('editControlGroup');
-  if (!btn) return;
-  if (OFFLINE_SNAPSHOT || isForceReadOnly) {
-    if (group) group.style.display = 'none';
-    else btn.style.display = 'none';
-    return;
+  const hidden = Boolean(OFFLINE_SNAPSHOT || isForceReadOnly);
+  const active1 = !isViewOnlyMode && isEditEnabled1;
+  const active2 = !isViewOnlyMode && isEditEnabled2;
+
+  const vpsBar = document.getElementById('vpsEditBar');
+  const vpsStatusText = document.getElementById('vpsEditStatusText');
+  if (vpsBar) vpsBar.style.display = hidden ? 'none' : 'flex';
+  if (vpsStatusText) {
+    vpsStatusText.textContent = active2 ? 'Режим правки' : 'Режим просмотра';
+    vpsStatusText.style.color = active2 ? '#3b6ea5' : '#5f6368';
   }
-  if (group) group.style.display = 'inline-flex';
-  btn.style.display = 'inline-flex';
-  const activeState = !isViewOnlyMode && isEditEnabled;
-  btn.setAttribute('aria-checked', activeState ? 'true' : 'false');
-  if (activeState) {
-    btn.classList.add('active');
-    if (group) group.classList.add('active');
-  } else {
-    btn.classList.remove('active');
-    if (group) group.classList.remove('active');
-  }
+
+  const items = [
+    { btn: document.getElementById('editToggleBtn'), group: document.getElementById('editControlGroup'), active: active1 },
+    { btn: document.getElementById('vpsEditToggleBtn'), group: document.getElementById('vpsEditControlGroup'), active: active2 }
+  ];
+
+  items.forEach(({ btn, group, active }) => {
+    if (!btn) return;
+    if (hidden) {
+      if (group) group.style.display = 'none';
+      else btn.style.display = 'none';
+      return;
+    }
+    if (group) group.style.display = 'inline-flex';
+    btn.style.display = 'inline-flex';
+    btn.setAttribute('aria-checked', active ? 'true' : 'false');
+    if (active) {
+      btn.classList.add('active');
+      if (group) group.classList.add('active');
+    } else {
+      btn.classList.remove('active');
+      if (group) group.classList.remove('active');
+    }
+  });
 }
 
-function applyEditModeState(enabled) {
-  isEditEnabled = enabled;
+function applyEditModeState(tableIndex, enabled) {
+  if (tableIndex === 1) isEditEnabled1 = enabled;
+  else if (tableIndex === 2) isEditEnabled2 = enabled;
   updateEditToggleUI();
   if (cachedData) {
-    const idx1 = colSliderState.table1.idx;
-    const idx2 = colSliderState.table2.idx;
-    mainActiveCol = renderTable('table1', cachedData.table1, 1);
-    vpsActiveCol = renderTable('table2', cachedData.table2, 2);
-    setTableColumnIndex('table1', idx1, true);
-    setTableColumnIndex('table2', idx2, true);
+    if (tableIndex === 1) {
+      const idx1 = colSliderState.table1.idx;
+      mainActiveCol = renderTable('table1', cachedData.table1, 1);
+      setTableColumnIndex('table1', idx1, true);
+    } else if (tableIndex === 2) {
+      const idx2 = colSliderState.table2.idx;
+      vpsActiveCol = renderTable('table2', cachedData.table2, 2);
+      setTableColumnIndex('table2', idx2, true);
+    }
   }
 }
 
-function toggleEditMode() {
+function turnOffAllEditModes() {
+  if (document.activeElement && typeof document.activeElement.blur === 'function') {
+    document.activeElement.blur();
+  }
+  const had1 = isEditEnabled1;
+  const had2 = isEditEnabled2;
+  isEditEnabled1 = false;
+  isEditEnabled2 = false;
+  updateEditToggleUI();
+  if (cachedData) {
+    if (had1) {
+      const idx1 = colSliderState.table1.idx;
+      mainActiveCol = renderTable('table1', cachedData.table1, 1);
+      setTableColumnIndex('table1', idx1, true);
+    }
+    if (had2) {
+      const idx2 = colSliderState.table2.idx;
+      vpsActiveCol = renderTable('table2', cachedData.table2, 2);
+      setTableColumnIndex('table2', idx2, true);
+    }
+  }
+}
+
+function toggleEditMode(tableIndex) {
   if (OFFLINE_SNAPSHOT || isForceReadOnly) return;
+  const targetIdx = tableIndex === 2 ? 2 : 1;
   if (isViewOnlyMode) {
+    pendingEditTable = targetIdx;
     const modal = document.getElementById('secretModal'), input = document.getElementById('secretCodeInput');
     if (modal && input) { input.value = ''; input.placeholder = '****'; modal.style.display = 'flex'; setTimeout(() => input.focus(), 50); }
     return;
   }
-  applyEditModeState(!isEditEnabled);
+  const currentVal = targetIdx === 1 ? isEditEnabled1 : isEditEnabled2;
+  applyEditModeState(targetIdx, !currentVal);
 }
 
-function closeSecretModal() { const modal = document.getElementById('secretModal'); if (modal) modal.style.display = 'none'; }
+function closeSecretModal() {
+  pendingEditTable = 0;
+  const modal = document.getElementById('secretModal');
+  if (modal) modal.style.display = 'none';
+}
 
 function submitSecretCode() {
   const input = document.getElementById('secretCodeInput'), code = input ? String(input.value || '').trim() : '';
   if (code === EXPECTED_SECRET) {
+    const targetIdx = pendingEditTable || 1;
     editorSecret = code;
     try { localStorage.setItem(EDITOR_KEY_STORAGE, editorSecret); } catch (e) {}
-    isViewOnlyMode = false; closeSecretModal(); applyEditModeState(true);
+    isViewOnlyMode = false;
+    closeSecretModal();
+    applyEditModeState(targetIdx, true);
   } else if (input) { input.value = ''; input.placeholder = 'Неверный код'; input.focus(); }
 }
 
@@ -121,6 +175,7 @@ function closeVpsSheet(fromPopState) {
   if (!sheet || !sheet.classList.contains('open')) return;
   sheet.style.transform = '';
   sheet.classList.remove('open');
+  turnOffAllEditModes();
   resetToCurrentWeeks(true);
   if (!fromPopState && history.state && history.state.vpsOpen) {
     try { history.back(); } catch (e) {}
@@ -190,7 +245,8 @@ function renderTable(tableId, rows, tableIndex) {
   const currentWeekLabel = getCurrentWeekLabel(tableIndex);
   let activeCol = -1;
   const recentEdits = (cachedData && cachedData.recentEdits) ? cachedData.recentEdits : {};
-  const canEdit = !isViewOnlyMode && !isForceReadOnly && !OFFLINE_SNAPSHOT && isEditEnabled;
+  const tableEditFlag = tableIndex === 1 ? isEditEnabled1 : isEditEnabled2;
+  const canEdit = !isViewOnlyMode && !isForceReadOnly && !OFFLINE_SNAPSHOT && tableEditFlag;
   const headerRow = rows.at(0) || [], nowMs = Date.now(), mappedRows = rows.map((row, idx) => ({ row, origIdx: idx }));
   const swapRaspAndZakl = (startIdx, endIdx) => {
     let raspIdx = -1;
@@ -266,9 +322,10 @@ function initColumnSnap(scrollId, tableId) {
   if (!container || !table) return;
 
   let startX = 0, startY = 0, lockedAxis = '';
+  const isThisTableEditing = () => (tableId === 'table1' ? isEditEnabled1 : isEditEnabled2);
 
   container.addEventListener('touchstart', e => {
-    if (isEditEnabled && document.activeElement && container.contains(document.activeElement)) return;
+    if (isThisTableEditing() && document.activeElement && container.contains(document.activeElement)) return;
     startX = e.touches[0].clientX;
     startY = e.touches[0].clientY;
     lockedAxis = '';
@@ -284,7 +341,7 @@ function initColumnSnap(scrollId, tableId) {
   }, { passive: true });
 
   container.addEventListener('touchend', e => {
-    if (isEditEnabled && document.activeElement && container.contains(document.activeElement)) return;
+    if (isThisTableEditing() && document.activeElement && container.contains(document.activeElement)) return;
     if (lockedAxis === 'y') return;
     const touch = e.changedTouches && e.changedTouches[0];
     if (!touch) return;
@@ -298,12 +355,15 @@ function initColumnSnap(scrollId, tableId) {
   }, { passive: true });
 
   window.addEventListener('resize', () => {
-    const state = colSliderState[tableId];
-    if (state) setTableColumnIndex(tableId, state.idx, true);
+    requestAnimationFrame(() => {
+      const state = colSliderState[tableId];
+      if (state) setTableColumnIndex(tableId, state.idx, true);
+    });
   }, { passive: true });
 }
 function saveCell(tableIndex, rowIndex, colIndex, value, cellElement) {
-  if (isViewOnlyMode || isForceReadOnly || OFFLINE_SNAPSHOT || !isEditEnabled) return;
+  const tableEditFlag = tableIndex === 1 ? isEditEnabled1 : isEditEnabled2;
+  if (isViewOnlyMode || isForceReadOnly || OFFLINE_SNAPSHOT || !tableEditFlag) return;
   const status = document.getElementById('syncStatus');
   status.textContent = 'Сохранение...';
   const localStamp = formatClientStamp();
@@ -378,6 +438,7 @@ function downloadOfflineFile() {
   const cloneDoc = document.documentElement.cloneNode(true);
   const cloneHint = cloneDoc.querySelector('#viewerHint'); if (cloneHint) cloneHint.style.display = 'block';
   const cloneEditBtn = cloneDoc.querySelector('#editToggleBtn'); if (cloneEditBtn) cloneEditBtn.style.display = 'none';
+  const cloneVpsEditBtn = cloneDoc.querySelector('#vpsEditToggleBtn'); if (cloneVpsEditBtn) cloneVpsEditBtn.style.display = 'none';
   const cloneModal = cloneDoc.querySelector('#confirmModal'); if (cloneModal) cloneModal.style.display = 'none';
   const cloneSecretModal = cloneDoc.querySelector('#secretModal'); if (cloneSecretModal) cloneSecretModal.style.display = 'none';
   let html = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
@@ -429,14 +490,17 @@ function loadTables() {
     if (status) { status.style.color = '#d93025'; status.textContent = 'Нет сети\nГрафик не обновляется'; }
   });
   window.addEventListener('pagehide', () => {
-    if (!isEditEnabled) resetToCurrentWeeks(true);
+    turnOffAllEditModes();
+    resetToCurrentWeeks(true);
   });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
-      if (!isEditEnabled) resetToCurrentWeeks(true);
+      turnOffAllEditModes();
+      resetToCurrentWeeks(true);
     } else if (document.visibilityState === 'visible') {
-      if (!isEditEnabled) resetToCurrentWeeks(true);
-      if (navigator.onLine) syncWithServer(!!cachedData, isEditEnabled);
+      turnOffAllEditModes();
+      resetToCurrentWeeks(true);
+      if (navigator.onLine) syncWithServer(!!cachedData, false);
       else {
         const status = document.getElementById('syncStatus');
         if (status) { status.style.color = '#d93025'; status.textContent = 'Нет сети\nГрафик не обновляется'; }
