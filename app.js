@@ -2,11 +2,11 @@ const API_HOST = ['script', 'google', 'com'].join('.');
 const API_URL = 'https://' + API_HOST + '/macros/s/AKfycbx6nli0VU42FJwE72gfOK4M_Lg0Vd1qftDqaX5WLBa6oUuyEqltuZJYePjubzUAG3XnDg/exec';
 
 const isApkApp = /wv\)|Median|GoNative|WebIntoApp/i.test(navigator.userAgent) || window.location.protocol === 'file:';
-const EDITOR_KEY_STORAGE = 'grafik_editor_secret_v2', EXPECTED_SECRET = '8482', CACHE_KEY = 'gas_dual_tables_cache_v76', OFFLINE_SNAPSHOT = null;
+const EDITOR_KEY_STORAGE = 'grafik_editor_secret_v2', EXPECTED_SECRET = '8482', CACHE_KEY = 'gas_dual_tables_cache_v78', OFFLINE_SNAPSHOT = null;
 let editorSecret = '';
 try { editorSecret = localStorage.getItem(EDITOR_KEY_STORAGE) || ''; } catch (e) {}
 let isViewOnlyMode = (editorSecret !== EXPECTED_SECRET), isForceReadOnly = false, isEditEnabled = false;
-let cachedData = null, activeScroller = null, scrollUnlockTimer = null, scrollRafPending = false, cachedMetrics = null, isSyncing = false, vpsActiveCol = -1;
+let cachedData = null, isSyncing = false, vpsActiveCol = -1;
 const MONTHS_RU = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 
 function normalizeHeaderKey(headerText) { return String(headerText || '').trim().replace(/\s+/g, ' '); }
@@ -51,7 +51,6 @@ function applyEditModeState(enabled) {
     const s1Left = document.getElementById('scroll1').scrollLeft, s2Left = document.getElementById('scroll2').scrollLeft;
     renderTable('table1', cachedData.table1, 1);
     vpsActiveCol = renderTable('table2', cachedData.table2, 2);
-    cachedMetrics = null;
     document.getElementById('scroll1').scrollLeft = s1Left;
     document.getElementById('scroll2').scrollLeft = s2Left;
   }
@@ -85,16 +84,10 @@ function openVpsSheet() {
   sheet.classList.add('open');
   try { history.pushState({ vpsOpen: true }, ''); } catch (e) {}
   setTimeout(() => {
-    cachedMetrics = null;
     if (vpsActiveCol > 0) {
       scrollToWeekColumn('scroll2', 'table2', vpsActiveCol);
     }
-    const s1 = document.getElementById('scroll1');
-    const s2 = document.getElementById('scroll2');
-    if (s1 && s2 && s1.scrollLeft > 1) {
-      syncSmartScroll(s1, 's1', s2, 's2');
-    }
-  }, 60);
+  }, 50);
 }
 
 function closeVpsSheet(fromPopState) {
@@ -240,57 +233,57 @@ function renderTable(tableId, rows, tableIndex) {
   return activeCol;
 }
 
-function getTableMetrics() {
-  if (cachedMetrics) return cachedMetrics;
-  const t1 = document.getElementById('table1'), t2 = document.getElementById('table2');
-  if (!t1 || !t2) return null;
-  const h1 = Array.from(t1.querySelectorAll('tr:first-child th')), h2 = Array.from(t2.querySelectorAll('tr:first-child th'));
-  if (h1.length < 2 || h2.length < 2) return null;
-  cachedMetrics = {
-    s1: { stickyW: h1.at(0).offsetWidth, cols: h1.map(th => ({ left: th.offsetLeft, width: th.offsetWidth })) },
-    s2: { stickyW: h2.at(0).offsetWidth, cols: h2.map(th => ({ left: th.offsetLeft, width: th.offsetWidth })) }
-  };
-  return cachedMetrics;
-}
-
 function scrollToWeekColumn(scrollId, tableId, colIndex) {
   if (colIndex <= 0) return;
   const container = document.getElementById(scrollId), table = document.getElementById(tableId);
-  const headers = table.querySelectorAll('tr:first-child th'), stickyWidth = headers.length > 0 ? headers.item(0).offsetWidth : 82, targetTh = headers.item(colIndex);
+  if (!container || !table) return;
+  const headers = table.querySelectorAll('tr:first-child th'), stickyWidth = headers.length > 0 ? headers.item(0).offsetWidth : 92, targetTh = headers.item(colIndex);
   if (targetTh) container.scrollLeft = Math.max(0, targetTh.offsetLeft - stickyWidth);
 }
 
-function syncSmartScroll(sourceScroll, sourceKey, targetScroll, targetKey) {
-  const metrics = getTableMetrics();
-  if (!metrics) return;
-  const src = metrics[sourceKey], tgt = metrics[targetKey], sCols = src.cols, tCols = tgt.cols;
-  if (sourceScroll.scrollLeft <= 1) { targetScroll.scrollLeft = 0; return; }
-  const viewStart = sourceScroll.scrollLeft + src.stickyW;
-  let colIdx = 1, fraction = 0;
-  for (let i = 1; i < sCols.length; i++) {
-    const colLeft = sCols.at(i).left, colWidth = sCols.at(i).width;
-    if (viewStart >= colLeft && viewStart < colLeft + colWidth) { colIdx = i; fraction = colWidth > 0 ? (viewStart - colLeft) / colWidth : 0; break; }
-    if (i === sCols.length - 1 && viewStart >= colLeft + colWidth) { colIdx = i; fraction = 1; }
-  }
-  const targetCol = tCols.at(Math.min(colIdx, tCols.length - 1));
-  if (targetCol) targetScroll.scrollLeft = Math.max(0, targetCol.left + fraction * targetCol.width - tgt.stickyW);
-}
+function initColumnSnap(scrollId, tableId) {
+  const container = document.getElementById(scrollId);
+  const table = document.getElementById(tableId);
+  if (!container || !table) return;
+  let snapTimer = null;
+  let isTouching = false;
 
-function initScrollSync() {
-  const s1 = document.getElementById('scroll1'), s2 = document.getElementById('scroll2');
-  if (!s1 || !s2) return;
-  window.addEventListener('resize', () => { cachedMetrics = null; }, { passive: true });
-  function handleScroll(sourceId, sourceEl, targetEl, targetId) {
-    if (activeScroller && activeScroller !== sourceId) return;
-    activeScroller = sourceId;
-    if (!scrollRafPending) { scrollRafPending = true; requestAnimationFrame(() => { syncSmartScroll(sourceEl, sourceId, targetEl, targetId); scrollRafPending = false; }); }
-    clearTimeout(scrollUnlockTimer);
-    scrollUnlockTimer = setTimeout(() => { activeScroller = null; }, 90);
-  }
-  s1.addEventListener('scroll', () => handleScroll('s1', s1, s2, 's2'), { passive: true });
-  s2.addEventListener('scroll', () => handleScroll('s2', s2, s1, 's1'), { passive: true });
-  s1.addEventListener('touchstart', () => { activeScroller = 's1'; }, { passive: true });
-  s2.addEventListener('touchstart', () => { activeScroller = 's2'; }, { passive: true });
+  const snapToNearestColumn = () => {
+    const headers = table.querySelectorAll('tr:first-child th');
+    if (headers.length < 2) return;
+    const stickyWidth = headers[0].offsetWidth;
+    const currentLeft = container.scrollLeft;
+    let bestTarget = 0;
+    let minDiff = Infinity;
+    for (let i = 1; i < headers.length; i++) {
+      const targetLeft = Math.max(0, headers[i].offsetLeft - stickyWidth);
+      const diff = Math.abs(targetLeft - currentLeft);
+      if (diff < minDiff) {
+        minDiff = diff;
+        bestTarget = targetLeft;
+      }
+    }
+    if (minDiff > 1) {
+      container.scrollTo({ left: bestTarget, behavior: 'smooth' });
+    }
+  };
+
+  container.addEventListener('touchstart', () => {
+    isTouching = true;
+    clearTimeout(snapTimer);
+  }, { passive: true });
+
+  container.addEventListener('touchend', () => {
+    isTouching = false;
+    clearTimeout(snapTimer);
+    snapTimer = setTimeout(snapToNearestColumn, 110);
+  }, { passive: true });
+
+  container.addEventListener('scroll', () => {
+    if (isTouching) return;
+    clearTimeout(snapTimer);
+    snapTimer = setTimeout(snapToNearestColumn, 130);
+  }, { passive: true });
 }
 function saveCell(tableIndex, rowIndex, colIndex, value, cellElement) {
   if (isViewOnlyMode || isForceReadOnly || OFFLINE_SNAPSHOT || !isEditEnabled) return;
@@ -342,11 +335,9 @@ function applyData(data, preserveScroll) {
   renderLastUpdated(data.lastUpdated || '');
   const col1 = renderTable('table1', data.table1, 1);
   vpsActiveCol = renderTable('table2', data.table2, 2);
-  cachedMetrics = null;
   setTimeout(() => {
     if (preserveScroll) { document.getElementById('scroll1').scrollLeft = s1Left; document.getElementById('scroll2').scrollLeft = s2Left; }
     else { scrollToWeekColumn('scroll1', 'table1', col1); scrollToWeekColumn('scroll2', 'table2', vpsActiveCol); }
-    getTableMetrics();
   }, 50);
   const dlBtn = document.getElementById('downloadOfflineBtn');
   if (dlBtn) { if (OFFLINE_SNAPSHOT || isApkApp) dlBtn.style.display = 'none'; else dlBtn.style.display = 'inline-block'; }
@@ -427,7 +418,8 @@ function loadTables() {
 
 function bootApp() {
   if (isApkApp) document.body.classList.add('apk-mode');
-  initScrollSync();
+  initColumnSnap('scroll1', 'table1');
+  initColumnSnap('scroll2', 'table2');
   initVpsSwipeAndBack();
   const input = document.getElementById('secretCodeInput');
   if (input) input.addEventListener('keydown', e => { if (e.key === 'Enter') submitSecretCode(); });
