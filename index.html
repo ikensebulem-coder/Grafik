@@ -51,7 +51,7 @@
     .vps-verse-box.main-verse .vps-verse-text { font-size: 15px; }
     .vps-sheet-handle { width: 42px; height: 4px; background: #cbd2d9; border-radius: 4px; margin: 0 auto 6px; flex-shrink: 0; }
     .vps-sheet-top-bar { padding-bottom: 8px; flex-shrink: 0; }
-    #scroll2 { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-x: auto; overflow-y: auto; scroll-snap-type: x mandatory; scroll-padding-left: 115px; border-radius: 10px; }
+    #scroll2 { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; border-radius: 10px; touch-action: pan-y; }
     #table2 { height: 100%; min-height: 100%; }
     #table2 tr:nth-child(2) td { height: 38px; min-height: 38px; max-height: 38px; padding: 3px 6px; }
     #table2 tr:nth-child(3) td { height: auto; vertical-align: top !important; }
@@ -59,17 +59,17 @@
     #table2 .tema-editor { height: 100%; min-height: 180px; }
     .vps-sheet-footer { padding-top: 6px; flex-shrink: 0; }
     .section { flex: 1; min-height: 0; display: flex; flex-direction: column; background: transparent; border: none; padding: 0; margin-bottom: 0; }
-    .scroll-container { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 2px solid #5f6368; border-radius: 10px; position: relative; background: #fcfcfd; scroll-snap-type: x mandatory; scroll-padding-left: 115px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); }
-    #scroll1 { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; }
+    .scroll-container { overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; border: 2px solid #5f6368; border-radius: 10px; position: relative; background: #fcfcfd; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); touch-action: pan-y; }
+    #scroll1 { flex: 1; min-height: 0; display: flex; flex-direction: column; }
     #table1 { height: 100%; min-height: 100%; }
     #table1 td { padding: 8px 4px; height: 36px; }
     table { border-collapse: separate; border-spacing: 0; width: max-content; font-family: Arial, sans-serif; font-size: 14px; }
     th, td { border-right: 1px solid #80868b; border-bottom: 1px solid #80868b; padding: 5px 4px; width: 100px; min-width: 100px; max-width: 100px; white-space: pre-line; word-break: break-word; font-family: Arial, sans-serif; font-size: 14px; background: #fcfcfd; text-align: center; vertical-align: middle; }
-    th:not(:first-child), td:not(:first-child) { scroll-snap-align: start; }
+    th:not(:first-child), td:not(:first-child) { will-change: transform; }
     th { background: #eef1f5; position: -webkit-sticky; position: sticky; top: 0; z-index: 6; font-weight: bold; border-bottom: 2px solid #5f6368; line-height: 1.35; }
     td:first-child, th:first-child { position: -webkit-sticky; position: sticky; left: 0; width: 115px; min-width: 115px; max-width: 115px; padding: 5px 4px; white-space: pre-line; word-break: break-word; font-size: 14px; border-right: 2px solid #5f6368; text-align: center; vertical-align: middle; }
-    td:first-child { z-index: 3; font-weight: 500; background-color: #f9f3e6; border-bottom: 1px solid #80868b; }
-    th:first-child { top: 0; z-index: 8; background-color: #eef1f5; color: #202124; border-bottom: 2px solid #5f6368; }
+    td:first-child { z-index: 5; font-weight: 500; background-color: #f9f3e6; border-bottom: 1px solid #80868b; }
+    th:first-child { top: 0; z-index: 9; background-color: #eef1f5; color: #202124; border-bottom: 2px solid #5f6368; }
     #table1 tr:first-child th, #table1 tr.sub-header-row td, #table2 tr:first-child th, #table1 tr:first-child th:first-child, #table1 tr.sub-header-row td:first-child, #table2 tr:first-child th:first-child { height: 42px; min-height: 42px; max-height: 42px; background-color: #eef1f5; color: #202124; font-weight: bold; border-bottom: 2px solid #5f6368; line-height: 1.3; white-space: nowrap; }
     #table2 tr:first-child th { text-align: center !important; vertical-align: top !important; padding-top: 4px; white-space: pre-line; }
     #table2 tr:first-child th:first-child { vertical-align: middle !important; padding-top: 5px; }
@@ -77,7 +77,7 @@
     td.edited-cell, #table1 tr.beige-row td.edited-cell, td.edited-cell .tema-editor { background-color: #d6eedb !important; }
     #table1 tr.spacer-row td { height: 10px; padding: 0; background-color: #e4e8ee !important; border-right: none; border-top: 2px solid #5f6368; border-bottom: 2px solid #5f6368; cursor: default; }
     #table1 tr.spacer-row td:first-child { border-right: 2px solid #5f6368; }
-    #table2 th:not(:first-child), #table2 td:not(:first-child) { width: calc(100vw - 143px); min-width: calc(100vw - 143px); max-width: calc(100vw - 143px); scroll-snap-align: start; }
+    #table2 th:not(:first-child), #table2 td:not(:first-child) { width: calc(100vw - 143px); min-width: calc(100vw - 143px); max-width: calc(100vw - 143px); }
     #table2 tr:nth-child(3) td:first-child { text-align: center !important; vertical-align: top !important; padding-top: 10px; }
     td.tema-cell { padding: 0 !important; vertical-align: top !important; text-align: left !important; height: 54px; }
     .tema-editor { width: 100%; min-height: 54px; padding: 6px 8px; font-size: 15px; text-align: left; vertical-align: top; outline: none; white-space: pre-line; word-break: break-word; }
@@ -114,7 +114,7 @@
       body.apk-mode .switch-label { font-size: 11.5px; }
       .offline-btn { width: auto !important; min-width: 124px !important; margin-right: 0 !important; padding: 4px 6px !important; font-size: 10px !important; line-height: 1.15 !important; border-radius: 7px !important; }
       .section { padding: 0; margin-bottom: 0; }
-      .scroll-container, #scroll2 { scroll-padding-left: 92px; border-radius: 10px; }
+      .scroll-container, #scroll2 { border-radius: 10px; }
       .vps-pill-bar { padding: 4px 0 2px; background: #f2f4f7; }
       .vps-pill-btn { height: 32px; font-size: 13.5px; }
       th, td { width: 88px; min-width: 88px; max-width: 88px; padding: 5px 2px; }
@@ -189,6 +189,6 @@
   <div class="vps-pill-bar">
     <button type="button" class="vps-pill-btn" onclick="openVpsSheet()">▲ График ВПС</button>
   </div>
-  <script src="app.js?v=29"></script>
+  <script src="app.js?v=30"></script>
 </body>
 </html>
