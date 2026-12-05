@@ -2,11 +2,12 @@ const API_HOST = ['script', 'google', 'com'].join('.');
 const API_URL = 'https://' + API_HOST + '/macros/s/AKfycbx6nli0VU42FJwE72gfOK4M_Lg0Vd1qftDqaX5WLBa6oUuyEqltuZJYePjubzUAG3XnDg/exec';
 
 const isApkApp = /wv\)|Median|GoNative|WebIntoApp/i.test(navigator.userAgent) || window.location.protocol === 'file:';
-const EDITOR_KEY_STORAGE = 'grafik_editor_secret_v2', EXPECTED_SECRET = '8482', CACHE_KEY = 'gas_dual_tables_cache_v82', OFFLINE_SNAPSHOT = null;
+const EDITOR_KEY_STORAGE = 'grafik_editor_secret_v2', EXPECTED_SECRET = '8482', CACHE_KEY = 'gas_dual_tables_cache_v83', OFFLINE_SNAPSHOT = null;
 let editorSecret = '';
 try { editorSecret = localStorage.getItem(EDITOR_KEY_STORAGE) || ''; } catch (e) {}
 let isViewOnlyMode = (editorSecret !== EXPECTED_SECRET), isForceReadOnly = false, isEditEnabled = false;
 let cachedData = null, isSyncing = false, mainActiveCol = -1, vpsActiveCol = -1;
+const colSliderState = { table1: { idx: 0, max: 0 }, table2: { idx: 0, max: 0 } };
 const MONTHS_RU = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 
 function normalizeHeaderKey(headerText) { return String(headerText || '').trim().replace(/\s+/g, ' '); }
@@ -22,9 +23,30 @@ function renderLastUpdated(stamp) {
   if (noteEl) noteEl.textContent = stamp ? 'Друзья, проверьте свои пункты. Изменённые ячейки выделены зелёным цветом.' : '';
 }
 
-function resetToCurrentWeeks(smooth) {
-  if (mainActiveCol > 0) scrollToWeekColumn('scroll1', 'table1', mainActiveCol, smooth);
-  if (vpsActiveCol > 0) scrollToWeekColumn('scroll2', 'table2', vpsActiveCol, smooth);
+function setTableColumnIndex(tableId, targetIdx, instant) {
+  const table = document.getElementById(tableId);
+  const state = colSliderState[tableId];
+  if (!table || !state) return;
+  const headers = table.querySelectorAll('tr:first-child th');
+  if (headers.length < 2) return;
+  const maxIdx = headers.length - 2;
+  state.max = maxIdx;
+  const clamped = Math.max(0, Math.min(maxIdx, targetIdx));
+  state.idx = clamped;
+  const stickyWidth = headers[0].offsetWidth;
+  const targetHeader = headers[clamped + 1];
+  const offset = targetHeader ? Math.max(0, targetHeader.offsetLeft - stickyWidth) : 0;
+  const cells = table.querySelectorAll('th:not(:first-child), td:not(:first-child)');
+  const transitionVal = instant ? 'none' : 'transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1)';
+  cells.forEach(cell => {
+    cell.style.transition = transitionVal;
+    cell.style.transform = `translate3d(-${offset}px, 0, 0)`;
+  });
+}
+
+function resetToCurrentWeeks(instant) {
+  if (mainActiveCol > 0) setTableColumnIndex('table1', mainActiveCol - 1, instant);
+  if (vpsActiveCol > 0) setTableColumnIndex('table2', vpsActiveCol - 1, instant);
 }
 
 function updateEditToggleUI() {
@@ -53,11 +75,12 @@ function applyEditModeState(enabled) {
   isEditEnabled = enabled;
   updateEditToggleUI();
   if (cachedData) {
-    const s1Left = document.getElementById('scroll1').scrollLeft, s2Left = document.getElementById('scroll2').scrollLeft;
+    const idx1 = colSliderState.table1.idx;
+    const idx2 = colSliderState.table2.idx;
     mainActiveCol = renderTable('table1', cachedData.table1, 1);
     vpsActiveCol = renderTable('table2', cachedData.table2, 2);
-    document.getElementById('scroll1').scrollLeft = s1Left;
-    document.getElementById('scroll2').scrollLeft = s2Left;
+    setTableColumnIndex('table1', idx1, true);
+    setTableColumnIndex('table2', idx2, true);
   }
 }
 
@@ -88,11 +111,9 @@ function openVpsSheet() {
   sheet.style.transform = '';
   sheet.classList.add('open');
   try { history.pushState({ vpsOpen: true }, ''); } catch (e) {}
-  setTimeout(() => {
-    if (vpsActiveCol > 0) {
-      scrollToWeekColumn('scroll2', 'table2', vpsActiveCol, false);
-    }
-  }, 50);
+  requestAnimationFrame(() => {
+    if (vpsActiveCol > 0) setTableColumnIndex('table2', vpsActiveCol - 1, true);
+  });
 }
 
 function closeVpsSheet(fromPopState) {
@@ -239,67 +260,46 @@ function renderTable(tableId, rows, tableIndex) {
   return activeCol;
 }
 
-function scrollToWeekColumn(scrollId, tableId, colIndex, smooth) {
-  if (colIndex <= 0) return;
-  const container = document.getElementById(scrollId), table = document.getElementById(tableId);
-  if (!container || !table) return;
-  const headers = table.querySelectorAll('tr:first-child th'), stickyWidth = headers.length > 0 ? headers.item(0).offsetWidth : 92, targetTh = headers.item(colIndex);
-  if (targetTh) {
-    const targetLeft = Math.max(0, targetTh.offsetLeft - stickyWidth);
-    if (smooth) container.scrollTo({ left: targetLeft, behavior: 'smooth' });
-    else container.scrollLeft = targetLeft;
-  }
-}
-
 function initColumnSnap(scrollId, tableId) {
   const container = document.getElementById(scrollId);
   const table = document.getElementById(tableId);
   if (!container || !table) return;
 
-  let startX = 0, startY = 0, startScrollLeft = 0, startColIdx = 0;
-
-  const getColPositions = () => {
-    const headers = table.querySelectorAll('tr:first-child th');
-    if (headers.length < 2) return [];
-    const stickyWidth = headers[0].offsetWidth;
-    const positions = [];
-    for (let i = 1; i < headers.length; i++) {
-      positions.push(Math.max(0, headers[i].offsetLeft - stickyWidth));
-    }
-    return positions;
-  };
-
-  const getNearestIdx = (positions, left) => {
-    let bestIdx = 0, minDiff = Infinity;
-    for (let i = 0; i < positions.length; i++) {
-      const diff = Math.abs(positions[i] - left);
-      if (diff < minDiff) { minDiff = diff; bestIdx = i; }
-    }
-    return bestIdx;
-  };
+  let startX = 0, startY = 0, lockedAxis = '';
 
   container.addEventListener('touchstart', e => {
     if (isEditEnabled && document.activeElement && container.contains(document.activeElement)) return;
     startX = e.touches[0].clientX;
     startY = e.touches[0].clientY;
-    startScrollLeft = container.scrollLeft;
-    const positions = getColPositions();
-    if (positions.length) startColIdx = getNearestIdx(positions, startScrollLeft);
+    lockedAxis = '';
+  }, { passive: true });
+
+  container.addEventListener('touchmove', e => {
+    if (lockedAxis || !e.touches.length) return;
+    const dx = Math.abs(e.touches[0].clientX - startX);
+    const dy = Math.abs(e.touches[0].clientY - startY);
+    if (dx > 8 || dy > 8) {
+      lockedAxis = dx > dy ? 'x' : 'y';
+    }
   }, { passive: true });
 
   container.addEventListener('touchend', e => {
     if (isEditEnabled && document.activeElement && container.contains(document.activeElement)) return;
+    if (lockedAxis === 'y') return;
     const touch = e.changedTouches && e.changedTouches[0];
     if (!touch) return;
     const dx = touch.clientX - startX;
     const dy = touch.clientY - startY;
-    if (Math.abs(dx) <= Math.abs(dy) || Math.abs(dx) < 15) return;
-    const positions = getColPositions();
-    if (!positions.length) return;
-    let targetIdx = startColIdx;
-    if (dx <= -30) targetIdx = Math.min(positions.length - 1, startColIdx + 1);
-    else if (dx >= 30) targetIdx = Math.max(0, startColIdx - 1);
-    container.scrollTo({ left: positions[targetIdx], behavior: 'smooth' });
+    if (Math.abs(dx) <= Math.abs(dy) || Math.abs(dx) < 28) return;
+    const state = colSliderState[tableId];
+    if (!state) return;
+    const nextIdx = dx < 0 ? state.idx + 1 : state.idx - 1;
+    setTableColumnIndex(tableId, nextIdx, false);
+  }, { passive: true });
+
+  window.addEventListener('resize', () => {
+    const state = colSliderState[tableId];
+    if (state) setTableColumnIndex(tableId, state.idx, true);
   }, { passive: true });
 }
 function saveCell(tableIndex, rowIndex, colIndex, value, cellElement) {
@@ -347,15 +347,21 @@ function saveCell(tableIndex, rowIndex, colIndex, value, cellElement) {
 }
 
 function applyData(data, preserveScroll) {
-  const s1Left = preserveScroll ? document.getElementById('scroll1').scrollLeft : 0, s2Left = preserveScroll ? document.getElementById('scroll2').scrollLeft : 0;
+  const prevIdx1 = colSliderState.table1.idx;
+  const prevIdx2 = colSliderState.table2.idx;
   cachedData = data;
   renderLastUpdated(data.lastUpdated || '');
   mainActiveCol = renderTable('table1', data.table1, 1);
   vpsActiveCol = renderTable('table2', data.table2, 2);
-  setTimeout(() => {
-    if (preserveScroll) { document.getElementById('scroll1').scrollLeft = s1Left; document.getElementById('scroll2').scrollLeft = s2Left; }
-    else { scrollToWeekColumn('scroll1', 'table1', mainActiveCol, false); scrollToWeekColumn('scroll2', 'table2', vpsActiveCol, false); }
-  }, 50);
+  requestAnimationFrame(() => {
+    if (preserveScroll) {
+      setTableColumnIndex('table1', prevIdx1, true);
+      setTableColumnIndex('table2', prevIdx2, true);
+    } else {
+      if (mainActiveCol > 0) setTableColumnIndex('table1', mainActiveCol - 1, true);
+      if (vpsActiveCol > 0) setTableColumnIndex('table2', vpsActiveCol - 1, true);
+    }
+  });
   const dlBtn = document.getElementById('downloadOfflineBtn');
   if (dlBtn) { if (OFFLINE_SNAPSHOT || isApkApp) dlBtn.style.display = 'none'; else dlBtn.style.display = 'inline-block'; }
 }
@@ -423,13 +429,13 @@ function loadTables() {
     if (status) { status.style.color = '#d93025'; status.textContent = 'Нет сети\nГрафик не обновляется'; }
   });
   window.addEventListener('pagehide', () => {
-    if (!isEditEnabled) resetToCurrentWeeks(false);
+    if (!isEditEnabled) resetToCurrentWeeks(true);
   });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
-      if (!isEditEnabled) resetToCurrentWeeks(false);
+      if (!isEditEnabled) resetToCurrentWeeks(true);
     } else if (document.visibilityState === 'visible') {
-      if (!isEditEnabled) resetToCurrentWeeks(false);
+      if (!isEditEnabled) resetToCurrentWeeks(true);
       if (navigator.onLine) syncWithServer(!!cachedData, isEditEnabled);
       else {
         const status = document.getElementById('syncStatus');
