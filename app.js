@@ -2,7 +2,7 @@ const API_HOST = ['script', 'google', 'com'].join('.');
 const API_URL = 'https://' + API_HOST + '/macros/s/AKfycbx6nli0VU42FJwE72gfOK4M_Lg0Vd1qftDqaX5WLBa6oUuyEqltuZJYePjubzUAG3XnDg/exec';
 
 const isApkApp = /wv\)|Median|GoNative|WebIntoApp/i.test(navigator.userAgent) || window.location.protocol === 'file:';
-const EDITOR_KEY_STORAGE = 'grafik_editor_secret_v2', EXPECTED_SECRET = '8482', CACHE_KEY = 'gas_dual_tables_cache_v70', OFFLINE_SNAPSHOT = null;
+const EDITOR_KEY_STORAGE = 'grafik_editor_secret_v2', EXPECTED_SECRET = '8482', CACHE_KEY = 'gas_dual_tables_cache_v72', OFFLINE_SNAPSHOT = null;
 let editorSecret = '';
 try { editorSecret = localStorage.getItem(EDITOR_KEY_STORAGE) || ''; } catch (e) {}
 let isViewOnlyMode = (editorSecret !== EXPECTED_SECRET), isForceReadOnly = false, isEditEnabled = false;
@@ -79,10 +79,11 @@ function submitSecretCode() {
 }
 
 function openVpsSheet() {
-  const backdrop = document.getElementById('vpsSheetBackdrop');
   const sheet = document.getElementById('vpsSheet');
-  if (backdrop) backdrop.classList.add('open');
-  if (sheet) sheet.classList.add('open');
+  if (!sheet || sheet.classList.contains('open')) return;
+  sheet.style.transform = '';
+  sheet.classList.add('open');
+  try { history.pushState({ vpsOpen: true }, ''); } catch (e) {}
   setTimeout(() => {
     cachedMetrics = null;
     if (vpsActiveCol > 0) {
@@ -96,11 +97,64 @@ function openVpsSheet() {
   }, 60);
 }
 
-function closeVpsSheet() {
-  const backdrop = document.getElementById('vpsSheetBackdrop');
+function closeVpsSheet(fromPopState) {
   const sheet = document.getElementById('vpsSheet');
-  if (backdrop) backdrop.classList.remove('open');
-  if (sheet) sheet.classList.remove('open');
+  if (!sheet || !sheet.classList.contains('open')) return;
+  sheet.style.transform = '';
+  sheet.classList.remove('open');
+  if (!fromPopState && history.state && history.state.vpsOpen) {
+    try { history.back(); } catch (e) {}
+  }
+}
+
+function initVpsSwipeAndBack() {
+  const sheet = document.getElementById('vpsSheet');
+  if (!sheet) return;
+  let startX = 0, startY = 0, currentDeltaY = 0, isDragging = false, lockDirection = '';
+  sheet.addEventListener('touchstart', e => {
+    if (!sheet.classList.contains('open')) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    currentDeltaY = 0;
+    lockDirection = '';
+    isDragging = true;
+  }, { passive: true });
+  sheet.addEventListener('touchmove', e => {
+    if (!isDragging) return;
+    const dx = e.touches[0].clientX - startX;
+    const dy = e.touches[0].clientY - startY;
+    if (!lockDirection) {
+      if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+        lockDirection = Math.abs(dy) > Math.abs(dx) ? 'vertical' : 'horizontal';
+        if (lockDirection === 'vertical' && sheet.scrollTop <= 0 && dy > 0) {
+          sheet.style.transition = 'none';
+        }
+      }
+    }
+    if (lockDirection === 'vertical' && sheet.scrollTop <= 0 && dy > 0) {
+      currentDeltaY = dy;
+      sheet.style.transform = `translate3d(0, ${dy}px, 0)`;
+    }
+  }, { passive: true });
+  const endDrag = () => {
+    if (!isDragging) return;
+    isDragging = false;
+    sheet.style.transition = '';
+    if (lockDirection === 'vertical' && currentDeltaY > 90) {
+      closeVpsSheet(false);
+    } else {
+      sheet.style.transform = '';
+    }
+    currentDeltaY = 0;
+    lockDirection = '';
+  };
+  sheet.addEventListener('touchend', endDrag, { passive: true });
+  sheet.addEventListener('touchcancel', endDrag, { passive: true });
+  window.addEventListener('popstate', () => {
+    if (sheet.classList.contains('open')) {
+      closeVpsSheet(true);
+    }
+  });
 }
 
 function getCurrentWeekLabel(tableIndex) {
@@ -373,6 +427,7 @@ function loadTables() {
 function bootApp() {
   if (isApkApp) document.body.classList.add('apk-mode');
   initScrollSync();
+  initVpsSwipeAndBack();
   const input = document.getElementById('secretCodeInput');
   if (input) input.addEventListener('keydown', e => { if (e.key === 'Enter') submitSecretCode(); });
   loadTables();
