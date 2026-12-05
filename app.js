@@ -2,11 +2,11 @@ const API_HOST = ['script', 'google', 'com'].join('.');
 const API_URL = 'https://' + API_HOST + '/macros/s/AKfycbx6nli0VU42FJwE72gfOK4M_Lg0Vd1qftDqaX5WLBa6oUuyEqltuZJYePjubzUAG3XnDg/exec';
 
 const isApkApp = /wv\)|Median|GoNative|WebIntoApp/i.test(navigator.userAgent) || window.location.protocol === 'file:';
-const EDITOR_KEY_STORAGE = 'grafik_editor_secret_v2', EXPECTED_SECRET = '8482', CACHE_KEY = 'gas_dual_tables_cache_v78', OFFLINE_SNAPSHOT = null;
+const EDITOR_KEY_STORAGE = 'grafik_editor_secret_v2', EXPECTED_SECRET = '8482', CACHE_KEY = 'gas_dual_tables_cache_v82', OFFLINE_SNAPSHOT = null;
 let editorSecret = '';
 try { editorSecret = localStorage.getItem(EDITOR_KEY_STORAGE) || ''; } catch (e) {}
 let isViewOnlyMode = (editorSecret !== EXPECTED_SECRET), isForceReadOnly = false, isEditEnabled = false;
-let cachedData = null, isSyncing = false, vpsActiveCol = -1;
+let cachedData = null, isSyncing = false, mainActiveCol = -1, vpsActiveCol = -1;
 const MONTHS_RU = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 
 function normalizeHeaderKey(headerText) { return String(headerText || '').trim().replace(/\s+/g, ' '); }
@@ -20,6 +20,11 @@ function renderLastUpdated(stamp) {
   const dateEl = document.getElementById('lastUpdatedDate'), noteEl = document.getElementById('lastUpdatedNote');
   if (dateEl) dateEl.textContent = '';
   if (noteEl) noteEl.textContent = stamp ? 'Друзья, проверьте свои пункты. Изменённые ячейки выделены зелёным цветом.' : '';
+}
+
+function resetToCurrentWeeks(smooth) {
+  if (mainActiveCol > 0) scrollToWeekColumn('scroll1', 'table1', mainActiveCol, smooth);
+  if (vpsActiveCol > 0) scrollToWeekColumn('scroll2', 'table2', vpsActiveCol, smooth);
 }
 
 function updateEditToggleUI() {
@@ -49,7 +54,7 @@ function applyEditModeState(enabled) {
   updateEditToggleUI();
   if (cachedData) {
     const s1Left = document.getElementById('scroll1').scrollLeft, s2Left = document.getElementById('scroll2').scrollLeft;
-    renderTable('table1', cachedData.table1, 1);
+    mainActiveCol = renderTable('table1', cachedData.table1, 1);
     vpsActiveCol = renderTable('table2', cachedData.table2, 2);
     document.getElementById('scroll1').scrollLeft = s1Left;
     document.getElementById('scroll2').scrollLeft = s2Left;
@@ -85,7 +90,7 @@ function openVpsSheet() {
   try { history.pushState({ vpsOpen: true }, ''); } catch (e) {}
   setTimeout(() => {
     if (vpsActiveCol > 0) {
-      scrollToWeekColumn('scroll2', 'table2', vpsActiveCol);
+      scrollToWeekColumn('scroll2', 'table2', vpsActiveCol, false);
     }
   }, 50);
 }
@@ -95,6 +100,7 @@ function closeVpsSheet(fromPopState) {
   if (!sheet || !sheet.classList.contains('open')) return;
   sheet.style.transform = '';
   sheet.classList.remove('open');
+  resetToCurrentWeeks(true);
   if (!fromPopState && history.state && history.state.vpsOpen) {
     try { history.back(); } catch (e) {}
   }
@@ -233,56 +239,67 @@ function renderTable(tableId, rows, tableIndex) {
   return activeCol;
 }
 
-function scrollToWeekColumn(scrollId, tableId, colIndex) {
+function scrollToWeekColumn(scrollId, tableId, colIndex, smooth) {
   if (colIndex <= 0) return;
   const container = document.getElementById(scrollId), table = document.getElementById(tableId);
   if (!container || !table) return;
   const headers = table.querySelectorAll('tr:first-child th'), stickyWidth = headers.length > 0 ? headers.item(0).offsetWidth : 92, targetTh = headers.item(colIndex);
-  if (targetTh) container.scrollLeft = Math.max(0, targetTh.offsetLeft - stickyWidth);
+  if (targetTh) {
+    const targetLeft = Math.max(0, targetTh.offsetLeft - stickyWidth);
+    if (smooth) container.scrollTo({ left: targetLeft, behavior: 'smooth' });
+    else container.scrollLeft = targetLeft;
+  }
 }
 
 function initColumnSnap(scrollId, tableId) {
   const container = document.getElementById(scrollId);
   const table = document.getElementById(tableId);
   if (!container || !table) return;
-  let snapTimer = null;
-  let isTouching = false;
 
-  const snapToNearestColumn = () => {
+  let startX = 0, startY = 0, startScrollLeft = 0, startColIdx = 0;
+
+  const getColPositions = () => {
     const headers = table.querySelectorAll('tr:first-child th');
-    if (headers.length < 2) return;
+    if (headers.length < 2) return [];
     const stickyWidth = headers[0].offsetWidth;
-    const currentLeft = container.scrollLeft;
-    let bestTarget = 0;
-    let minDiff = Infinity;
+    const positions = [];
     for (let i = 1; i < headers.length; i++) {
-      const targetLeft = Math.max(0, headers[i].offsetLeft - stickyWidth);
-      const diff = Math.abs(targetLeft - currentLeft);
-      if (diff < minDiff) {
-        minDiff = diff;
-        bestTarget = targetLeft;
-      }
+      positions.push(Math.max(0, headers[i].offsetLeft - stickyWidth));
     }
-    if (minDiff > 1) {
-      container.scrollTo({ left: bestTarget, behavior: 'smooth' });
-    }
+    return positions;
   };
 
-  container.addEventListener('touchstart', () => {
-    isTouching = true;
-    clearTimeout(snapTimer);
+  const getNearestIdx = (positions, left) => {
+    let bestIdx = 0, minDiff = Infinity;
+    for (let i = 0; i < positions.length; i++) {
+      const diff = Math.abs(positions[i] - left);
+      if (diff < minDiff) { minDiff = diff; bestIdx = i; }
+    }
+    return bestIdx;
+  };
+
+  container.addEventListener('touchstart', e => {
+    if (isEditEnabled && document.activeElement && container.contains(document.activeElement)) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    startScrollLeft = container.scrollLeft;
+    const positions = getColPositions();
+    if (positions.length) startColIdx = getNearestIdx(positions, startScrollLeft);
   }, { passive: true });
 
-  container.addEventListener('touchend', () => {
-    isTouching = false;
-    clearTimeout(snapTimer);
-    snapTimer = setTimeout(snapToNearestColumn, 110);
-  }, { passive: true });
-
-  container.addEventListener('scroll', () => {
-    if (isTouching) return;
-    clearTimeout(snapTimer);
-    snapTimer = setTimeout(snapToNearestColumn, 130);
+  container.addEventListener('touchend', e => {
+    if (isEditEnabled && document.activeElement && container.contains(document.activeElement)) return;
+    const touch = e.changedTouches && e.changedTouches[0];
+    if (!touch) return;
+    const dx = touch.clientX - startX;
+    const dy = touch.clientY - startY;
+    if (Math.abs(dx) <= Math.abs(dy) || Math.abs(dx) < 15) return;
+    const positions = getColPositions();
+    if (!positions.length) return;
+    let targetIdx = startColIdx;
+    if (dx <= -30) targetIdx = Math.min(positions.length - 1, startColIdx + 1);
+    else if (dx >= 30) targetIdx = Math.max(0, startColIdx - 1);
+    container.scrollTo({ left: positions[targetIdx], behavior: 'smooth' });
   }, { passive: true });
 }
 function saveCell(tableIndex, rowIndex, colIndex, value, cellElement) {
@@ -333,11 +350,11 @@ function applyData(data, preserveScroll) {
   const s1Left = preserveScroll ? document.getElementById('scroll1').scrollLeft : 0, s2Left = preserveScroll ? document.getElementById('scroll2').scrollLeft : 0;
   cachedData = data;
   renderLastUpdated(data.lastUpdated || '');
-  const col1 = renderTable('table1', data.table1, 1);
+  mainActiveCol = renderTable('table1', data.table1, 1);
   vpsActiveCol = renderTable('table2', data.table2, 2);
   setTimeout(() => {
     if (preserveScroll) { document.getElementById('scroll1').scrollLeft = s1Left; document.getElementById('scroll2').scrollLeft = s2Left; }
-    else { scrollToWeekColumn('scroll1', 'table1', col1); scrollToWeekColumn('scroll2', 'table2', vpsActiveCol); }
+    else { scrollToWeekColumn('scroll1', 'table1', mainActiveCol, false); scrollToWeekColumn('scroll2', 'table2', vpsActiveCol, false); }
   }, 50);
   const dlBtn = document.getElementById('downloadOfflineBtn');
   if (dlBtn) { if (OFFLINE_SNAPSHOT || isApkApp) dlBtn.style.display = 'none'; else dlBtn.style.display = 'inline-block'; }
@@ -399,15 +416,21 @@ function loadTables() {
   updateEditToggleUI();
   let hasLocalCache = false;
   try { const raw = localStorage.getItem(CACHE_KEY); if (raw) { applyData(JSON.parse(raw), false); hasLocalCache = true; } } catch (e) {}
-  syncWithServer(hasLocalCache, hasLocalCache);
+  syncWithServer(hasLocalCache, false);
   window.addEventListener('online', () => { syncWithServer(!!cachedData, true); });
   window.addEventListener('offline', () => {
     const status = document.getElementById('syncStatus');
     if (status) { status.style.color = '#d93025'; status.textContent = 'Нет сети\nГрафик не обновляется'; }
   });
+  window.addEventListener('pagehide', () => {
+    if (!isEditEnabled) resetToCurrentWeeks(false);
+  });
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') {
-      if (navigator.onLine) syncWithServer(!!cachedData, true);
+    if (document.visibilityState === 'hidden') {
+      if (!isEditEnabled) resetToCurrentWeeks(false);
+    } else if (document.visibilityState === 'visible') {
+      if (!isEditEnabled) resetToCurrentWeeks(false);
+      if (navigator.onLine) syncWithServer(!!cachedData, isEditEnabled);
       else {
         const status = document.getElementById('syncStatus');
         if (status) { status.style.color = '#d93025'; status.textContent = 'Нет сети\nГрафик не обновляется'; }
