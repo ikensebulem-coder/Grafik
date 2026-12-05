@@ -48,16 +48,17 @@
     .vps-verse-text { font-size: 16px; color: #3c4043; font-style: italic; line-height: 1.3; }
     .vps-sheet-handle { width: 42px; height: 4px; background: #cbd2d9; border-radius: 4px; margin: 0 auto 6px; flex-shrink: 0; }
     .vps-sheet-top-bar { padding-bottom: 8px; flex-shrink: 0; }
-    #scroll2 { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-x: auto; overflow-y: auto; }
+    #scroll2 { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-x: auto; overflow-y: auto; scroll-snap-type: x mandatory; }
     #table2 { height: 100%; min-height: 100%; }
-    #table2 tr:nth-child(2) td { height: 76px; }
+    #table2 tr:nth-child(2) td { height: 38px; min-height: 38px; max-height: 38px; padding: 3px 6px; }
     #table2 tr:nth-child(3) td { height: auto; vertical-align: top !important; }
     #table2 tr:nth-child(3) td.tema-cell { height: 100%; }
-    #table2 .tema-editor { height: 100%; min-height: 160px; }
+    #table2 .tema-editor { height: 100%; min-height: 180px; }
     .vps-sheet-footer { padding-top: 8px; flex-shrink: 0; }
-    .section { display: flex; flex-direction: column; min-height: 0; background: #fafbfc; border: 1px solid #dadce0; border-radius: 8px; padding: 10px; margin-bottom: 0; }
+    .section { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fafbfc; border: 1px solid #dadce0; border-radius: 8px; padding: 10px; margin-bottom: 0; }
     .scroll-container { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 2px solid #5f6368; position: relative; background: #fcfcfd; }
-    #scroll1 { max-height: calc(100vh - 155px); overflow: auto; -webkit-overflow-scrolling: touch; }
+    #scroll1 { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; }
+    #table1 { min-height: 100%; }
     table { border-collapse: separate; border-spacing: 0; width: max-content; font-family: Arial, sans-serif; font-size: 14px; }
     th, td { border-right: 1px solid #80868b; border-bottom: 1px solid #80868b; padding: 5px 4px; width: 100px; min-width: 100px; max-width: 100px; white-space: pre-line; word-break: break-word; font-family: Arial, sans-serif; font-size: 14px; background: #fcfcfd; text-align: center; vertical-align: middle; }
     th { background: #eef1f5; position: -webkit-sticky; position: sticky; top: 0; z-index: 6; font-weight: bold; border-bottom: 2px solid #5f6368; line-height: 1.35; }
@@ -71,10 +72,10 @@
     td.edited-cell, #table1 tr.beige-row td.edited-cell, td.edited-cell .tema-editor { background-color: #d6eedb !important; }
     #table1 tr.spacer-row td { height: 12px; padding: 0; background-color: #e4e8ee !important; border-right: none; border-top: 2px solid #5f6368; border-bottom: 2px solid #5f6368; cursor: default; }
     #table1 tr.spacer-row td:first-child { border-right: 2px solid #5f6368; }
-    #table2 th:not(:first-child), #table2 td:not(:first-child) { width: 155px; min-width: 155px; max-width: 155px; }
+    #table2 th:not(:first-child), #table2 td:not(:first-child) { width: calc(100vw - 143px); min-width: calc(100vw - 143px); max-width: calc(100vw - 143px); scroll-snap-align: start; }
     #table2 tr:nth-child(3) td:first-child { text-align: center !important; vertical-align: top !important; padding-top: 10px; }
     td.tema-cell { padding: 0 !important; vertical-align: top !important; text-align: left !important; height: 54px; }
-    .tema-editor { width: 100%; min-height: 54px; padding: 6px 6px; font-size: 14px; text-align: left; vertical-align: top; outline: none; white-space: pre-line; word-break: break-word; }
+    .tema-editor { width: 100%; min-height: 54px; padding: 6px 8px; font-size: 15px; text-align: left; vertical-align: top; outline: none; white-space: pre-line; word-break: break-word; }
     .tema-editor:focus, td[contenteditable="true"]:focus { outline: 2px solid #1a73e8; outline-offset: -2px; background-color: #ffffff !important; }
     body.apk-mode .last-updated-date { font-size: 18px; }
     body.apk-mode .last-updated-note { font-size: 16px; }
@@ -84,12 +85,10 @@
     body.apk-mode .edit-switch-wrap.active .switch-thumb { transform: translateX(16px); }
     body.apk-mode .switch-label { font-size: 12.5px; }
     body.apk-mode { padding-top: 78px !important; }
-    body.apk-mode #scroll1 { max-height: calc(100vh - 210px); }
     body.apk-mode .vps-sheet { padding-top: 28px !important; }
     @media (max-width: 600px) {
       body { padding: 2px; padding-top: 78px !important; padding-bottom: 54px; background: #f2f4f7; }
       body.apk-mode { padding-top: 78px !important; }
-      #scroll1 { max-height: calc(100vh - 196px); }
       .vps-sheet { padding: 8px 6px 10px; padding-top: 24px !important; background: #f5f7fa; }
       .vps-verse-ref { font-size: 17px; }
       .vps-verse-text { font-size: 15px; }
@@ -105,11 +104,12 @@
       body.apk-mode #syncStatus { font-size: 11.5px; }
       body.apk-mode .switch-label { font-size: 11.5px; }
       .offline-btn { width: auto !important; min-width: 124px !important; margin-right: 0 !important; padding: 4px 6px !important; font-size: 10px !important; line-height: 1.15 !important; border-radius: 7px !important; }
-      .section { border: none; border-radius: 0; padding: 2px 0; margin-bottom: 0; background: transparent; }
+      .section { border: none; border-radius: 0; padding: 2px 0 0; margin-bottom: 0; background: transparent; }
       .vps-pill-bar { padding: 6px 8px; background: #f2f4f7; }
       .vps-pill-btn { height: 40px; font-size: 14.5px; }
       th, td { width: 88px; min-width: 88px; max-width: 88px; padding: 5px 2px; }
       td:first-child, th:first-child { width: 92px; min-width: 92px; max-width: 92px; padding: 4px 2px; }
+      #table2 th:not(:first-child), #table2 td:not(:first-child) { width: calc(100vw - 108px); min-width: calc(100vw - 108px); max-width: calc(100vw - 108px); }
     }
   </style>
 </head>
