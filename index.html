@@ -6,8 +6,8 @@
   <title>ВПС</title>
   <style>
     * { box-sizing: border-box; font-family: Arial, sans-serif; }
-    html, body { height: 100%; overflow: hidden; }
-    body { margin: 0; padding: 12px; padding-bottom: 58px; background: #f2f4f7; color: #202124; display: flex; flex-direction: column; }
+    html, body { height: 100%; height: 100dvh; overflow: hidden; }
+    body { margin: 0; padding: 12px 12px 0; background: #f2f4f7; color: #202124; display: flex; flex-direction: column; }
     .viewer-hint { display: none; background: #fef7e0; border: 1px solid #f9ab00; color: #202124; padding: 10px 12px; border-radius: 6px; margin-bottom: 8px; font-size: 14px; line-height: 1.4; font-weight: bold; text-align: center; flex-shrink: 0; }
     .view-badge { display: none; width: 100%; font-size: 14px; line-height: 1.4; font-weight: bold; color: #174ea6; background: #e8f0fe; border: 2px solid #1a73e8; padding: 8px 12px; border-radius: 6px; text-align: center; margin-bottom: 6px; flex-shrink: 0; }
     .top-fixed-area { flex-shrink: 0; background: #f2f4f7; z-index: 20; }
@@ -36,7 +36,7 @@
     .modal-btn { border: none; border-radius: 6px; padding: 8px 16px; font-size: 14px; font-weight: bold; cursor: pointer; }
     .modal-btn-cancel { background: #f1f3f4; color: #3c4043; }
     .modal-btn-ok { background: #1a73e8; color: #ffffff; }
-    .vps-pill-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; padding: 8px 12px; background: #f2f4f7; }
+    .vps-pill-bar { flex-shrink: 0; padding: 8px 0 10px; background: #f2f4f7; z-index: 20; }
     .vps-pill-btn { width: 100%; height: 42px; background: #1a73e8; color: #ffffff; border: none; border-radius: 999px; font-size: 15px; font-weight: bold; letter-spacing: 0.4px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 3px 10px rgba(26, 115, 232, 0.32); -webkit-tap-highlight-color: transparent; }
     .vps-pill-btn:active { background: #1557b0; }
     .vps-pill-btn.secondary { background: #e8ecf1; color: #202124; box-shadow: none; border: 1px solid #cfd5dd; }
@@ -58,7 +58,7 @@
     .section { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fafbfc; border: 1px solid #dadce0; border-radius: 8px; padding: 10px; margin-bottom: 0; }
     .scroll-container { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 2px solid #5f6368; position: relative; background: #fcfcfd; }
     #scroll1 { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; }
-    #table1 { min-height: 100%; }
+    #table1 { height: 100%; min-height: 100%; }
     table { border-collapse: separate; border-spacing: 0; width: max-content; font-family: Arial, sans-serif; font-size: 14px; }
     th, td { border-right: 1px solid #80868b; border-bottom: 1px solid #80868b; padding: 5px 4px; width: 100px; min-width: 100px; max-width: 100px; white-space: pre-line; word-break: break-word; font-family: Arial, sans-serif; font-size: 14px; background: #fcfcfd; text-align: center; vertical-align: middle; }
     th { background: #eef1f5; position: -webkit-sticky; position: sticky; top: 0; z-index: 6; font-weight: bold; border-bottom: 2px solid #5f6368; line-height: 1.35; }
@@ -87,7 +87,7 @@
     body.apk-mode { padding-top: 78px !important; }
     body.apk-mode .vps-sheet { padding-top: 28px !important; }
     @media (max-width: 600px) {
-      body { padding: 2px; padding-top: 78px !important; padding-bottom: 54px; background: #f2f4f7; }
+      body { padding: 2px 2px 0; padding-top: 78px !important; background: #f2f4f7; }
       body.apk-mode { padding-top: 78px !important; }
       .vps-sheet { padding: 8px 6px 10px; padding-top: 24px !important; background: #f5f7fa; }
       .vps-verse-ref { font-size: 17px; }
@@ -105,7 +105,7 @@
       body.apk-mode .switch-label { font-size: 11.5px; }
       .offline-btn { width: auto !important; min-width: 124px !important; margin-right: 0 !important; padding: 4px 6px !important; font-size: 10px !important; line-height: 1.15 !important; border-radius: 7px !important; }
       .section { border: none; border-radius: 0; padding: 2px 0 0; margin-bottom: 0; background: transparent; }
-      .vps-pill-bar { padding: 6px 8px; background: #f2f4f7; }
+      .vps-pill-bar { padding: 6px 6px 8px; background: #f2f4f7; }
       .vps-pill-btn { height: 40px; font-size: 14.5px; }
       th, td { width: 88px; min-width: 88px; max-width: 88px; padding: 5px 2px; }
       td:first-child, th:first-child { width: 92px; min-width: 92px; max-width: 92px; padding: 4px 2px; }
