@@ -8,7 +8,7 @@
     * { box-sizing: border-box; font-family: Arial, sans-serif; }
     body { margin: 0; padding: 12px;  background: #f8f9fa; color: #202124; }
     .viewer-hint { display: none; background: #fef7e0; border: 1px solid #f9ab00; color: #202124; padding: 10px 12px; border-radius: 6px; margin-bottom: 10px; font-size: 14px; line-height: 1.4; font-weight: bold; text-align: center; }
-        .view-badge { display: none; width: 100%; font-size: 14px; line-height: 1.4; font-weight: bold; color: #174ea6; background: #e8f0fe; border: 2px solid #1a73e8; padding: 8px 12px; border-radius: 6px; text-align: center; margin-bottom: 6px; }
+    .view-badge { display: none; width: 100%; font-size: 14px; line-height: 1.4; font-weight: bold; color: #174ea6; background: #e8f0fe; border: 2px solid #1a73e8; padding: 8px 12px; border-radius: 6px; text-align: center; margin-bottom: 6px; }
     .top-status-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 2px 6px 6px; min-height: 30px; }
     #syncStatus { font-size: 12px; line-height: 1.15; color: #1a73e8; font-weight: bold; white-space: pre-line; text-align: left; }
     .edit-control-group { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
@@ -24,7 +24,6 @@
     .last-updated-date { font-size: 17px; color: #202124; font-weight: bold; line-height: 1.2; }
     .last-updated-note { font-size: 15px; color: #3c4043; font-weight: normal; line-height: 1.25; }
     .header-right { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; flex-shrink: 0; }
-
     .offline-btn { display: none; width: auto !important; min-width: 155px !important; background: #d93025 !important; color: #ffffff !important; border: none !important; border-radius: 8px !important; padding: 5px 12px !important; font-size: 12px !important; font-weight: bold !important; cursor: pointer; line-height: 1.15 !important; text-align: center !important; white-space: nowrap !important; box-shadow: 0 2px 6px rgba(217, 48, 37, 0.3); }
     .modal-backdrop { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(32, 33, 36, 0.5); z-index: 9999; align-items: center; justify-content: center; padding: 16px; }
     .modal-box { background: #ffffff; border-radius: 12px; padding: 20px 22px 16px; width: 100%; max-width: 300px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); text-align: center; }
@@ -42,10 +41,15 @@
     table { border-collapse: separate; border-spacing: 0; width: max-content; font-family: Arial, sans-serif; font-size: 14px; }
     th, td { border-right: 1px solid #80868b; border-bottom: 1px solid #80868b; padding: 5px 4px; width: 100px; min-width: 100px; max-width: 100px; white-space: pre-line; word-break: break-word; font-family: Arial, sans-serif; font-size: 14px; background: #ffffff; text-align: center; vertical-align: middle; }
     th { background: #f1f3f4; position: sticky; top: 0; z-index: 2; font-weight: bold; border-bottom: 2px solid #5f6368; line-height: 1.35; }
+    #table1 tr.sub-header-row { display: none; }
+    .floating-header-wrap { display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 999; background: #f1f3f4; border-left: 2px solid #5f6368; border-right: 2px solid #5f6368; border-bottom: 2px solid #5f6368; box-shadow: 0 2px 6px rgba(0,0,0,0.18); overflow: hidden; }
+    .floating-header-inner { display: flex; width: max-content; }
+    .floating-header-cell { height: 42px; padding: 5px 4px; width: 100px; min-width: 100px; max-width: 100px; font-family: Arial, sans-serif; font-size: 14px; font-weight: bold; color: #202124; background: #f1f3f4; border-right: 1px solid #80868b; display: flex; align-items: center; justify-content: center; text-align: center; white-space: nowrap; flex-shrink: 0; }
+    .floating-header-cell:first-child { position: sticky; left: 0; z-index: 10; width: 115px; min-width: 115px; max-width: 115px; border-right: 2px solid #5f6368; }
     td:first-child, th:first-child { position: sticky; left: 0; width: 115px; min-width: 115px; max-width: 115px; padding: 5px 4px; white-space: pre-line; word-break: break-word; font-size: 14px; border-right: 2px solid #5f6368; text-align: center; vertical-align: middle; }
     td:first-child { z-index: 3; font-weight: 500; background-color: #fbf5e6; border-bottom: 1px solid #80868b; }
     th:first-child { z-index: 4; background-color: #f1f3f4; color: #202124; border-bottom: 2px solid #5f6368; }
-    #table1 tr:first-child th, #table1 tr.sub-header-row td, #table2 tr:first-child th, #table1 tr:first-child th:first-child, #table1 tr.sub-header-row td:first-child, #table2 tr:first-child th:first-child { height: 42px; min-height: 42px; max-height: 42px; background-color: #f1f3f4; color: #202124; font-weight: bold; border-bottom: 2px solid #5f6368; line-height: 1.3; white-space: nowrap; }
+    #table1 tr:first-child th, #table2 tr:first-child th, #table1 tr:first-child th:first-child, #table2 tr:first-child th:first-child { height: 42px; min-height: 42px; max-height: 42px; background-color: #f1f3f4; color: #202124; font-weight: bold; border-bottom: 2px solid #5f6368; line-height: 1.3; white-space: nowrap; }
     #table2 tr:first-child th { text-align: center !important; vertical-align: top !important; padding-top: 4px; white-space: pre-line; }
     #table1 tr.beige-row td { background-color: #fbf5e6 !important; }
     td.edited-cell, #table1 tr.beige-row td.edited-cell, td.edited-cell .tema-editor { background-color: #d4edda !important; }
@@ -63,12 +67,12 @@
     body.apk-mode .switch-thumb { width: 14px; height: 14px; }
     body.apk-mode .edit-switch-wrap.active .switch-thumb { transform: translateX(16px); }
     body.apk-mode .switch-label { font-size: 12.5px; }
-        body.apk-mode { padding-top: 78px !important; }
+    body.apk-mode { padding-top: 78px !important; }
     @media (max-width: 600px) {
       body { padding: 2px; padding-top: 78px !important; background: #ffffff; }
       body.apk-mode { padding-top: 78px !important; }
       .viewer-hint { margin: 4px; border-radius: 4px; }
-            .top-status-row { padding: 0 6px 4px; min-height: 30px; }
+      .top-status-row { padding: 0 6px 4px; min-height: 30px; }
       #syncStatus { font-size: 11px; line-height: 1.15; }
       .switch-label { font-size: 11px; }
       .header-bar { padding: 0 6px; margin-bottom: 4px; gap: 6px; }
@@ -78,20 +82,18 @@
       body.apk-mode .last-updated-note { font-size: 14px; line-height: 1.2; }
       body.apk-mode #syncStatus { font-size: 11.5px; }
       body.apk-mode .switch-label { font-size: 11.5px; }
-
-
       .offline-btn { width: auto !important; min-width: 124px !important; margin-right: 0 !important; padding: 4px 6px !important; font-size: 10px !important; line-height: 1.15 !important; border-radius: 7px !important; }
-      
       .section { border: none; border-radius: 0; padding: 2px 0; margin-bottom: 10px; }
       .section-header { padding: 0 4px; margin-bottom: 4px; }
-      th, td { width: 88px; min-width: 88px; max-width: 88px; padding: 5px 2px; }
-      td:first-child, th:first-child { width: 92px; min-width: 92px; max-width: 92px; padding: 4px 2px; }
+      th, td, .floating-header-cell { width: 88px; min-width: 88px; max-width: 88px; padding: 5px 2px; }
+      td:first-child, th:first-child, .floating-header-cell:first-child { width: 92px; min-width: 92px; max-width: 92px; padding: 4px 2px; }
     }
   </style>
-
-
 </head>
 <body>
+  <div id="floatingHeader1" class="floating-header-wrap">
+    <div id="floatingHeaderInner1" class="floating-header-inner"></div>
+  </div>
   <div id="viewerHint" class="viewer-hint">Чтобы таблицы прокручивались синхронно, откройте этот файл через любой браузер.</div>
   <div id="viewBadge" class="view-badge"></div>
   <div id="confirmModal" class="modal-backdrop" onclick="closeDownloadModal()">
@@ -113,7 +115,7 @@
       </div>
     </div>
   </div>
-    <div class="top-status-row">
+  <div class="top-status-row">
     <div id="syncStatus">Загрузка...</div>
     <div id="editControlGroup" class="edit-control-group">
       <span class="switch-label">Редактировать таблицу</span>
@@ -134,6 +136,6 @@
 
   <div class="section"><div class="scroll-container" id="scroll1"><table id="table1"></table></div></div>
   <div class="section"><div class="section-header"><span class="section-title">ВПС</span></div><div class="scroll-container" id="scroll2"><table id="table2"></table></div></div>
-  <script src="app.js?v=9"></script>
-  </body>
+  <script src="app.js?v=10"></script>
+</body>
 </html>
