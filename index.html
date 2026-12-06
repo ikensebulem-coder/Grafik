@@ -87,7 +87,8 @@
     td.edited-cell, #table1 tr.beige-row td.edited-cell, td.edited-cell .tema-editor { background-color: #d6eedb !important; }
     #table1 tr.spacer-row td { height: 10px; padding: 0; background-color: #e4e8ee !important; border-right: none; border-top: 2px solid #5f6368; border-bottom: 2px solid #5f6368; cursor: default; }
     #table1 tr.spacer-row td:first-child { border-right: 2px solid #5f6368; }
-    #table2 th:not(:first-child), #table2 td:not(:first-child) { width: calc(100vw - 161px); min-width: calc(100vw - 161px); max-width: calc(100vw - 161px); }
+    #table2 th:first-child, #table2 td:first-child { width: 58px; min-width: 58px; max-width: 58px; padding: 4px 2px; }
+    #table2 th:not(:first-child), #table2 td:not(:first-child) { width: calc(100vw - 140px); min-width: calc(100vw - 140px); max-width: calc(100vw - 140px); }
     #table2 tr:nth-child(3) td:first-child { text-align: center !important; vertical-align: top !important; padding-top: 10px; }
     td.tema-cell { padding: 0 !important; vertical-align: top !important; text-align: left !important; height: 54px; }
     .tema-editor { width: 100%; min-height: 54px; padding: 6px 8px; font-size: 15px; text-align: left; vertical-align: top; outline: none; white-space: pre-line; word-break: break-word; }
@@ -113,7 +114,7 @@
       .vps-verse-box.main-verse .vps-verse-text { font-size: 14px; }
       .vps-edit-bar { padding: 5px 20px; margin: 0 2px 6px; }
       .vps-edit-bar .switch-label { font-size: 11.5px; }
-      .vps-nav-bar { padding: 4px 6px; margin: 0 2px 6px; }
+      .vps-nav-bar { padding: 4px 6px; margin: 6px 2px 0; }
       .vps-nav-btn { padding: 4px 10px; font-size: 12px; }
       .vps-nav-label { font-size: 12px; }
       .viewer-hint { margin: 4px; border-radius: 4px; }
@@ -135,7 +136,8 @@
       th, td { width: 88px; min-width: 88px; max-width: 88px; padding: 5px 2px; }
       #table1 td { padding: 7px 2px; height: 33px; }
       td:first-child, th:first-child { width: 92px; min-width: 92px; max-width: 92px; padding: 4px 2px; }
-      #table2 th:not(:first-child), #table2 td:not(:first-child) { width: calc(100vw - 126px); min-width: calc(100vw - 126px); max-width: calc(100vw - 126px); }
+      #table2 th:first-child, #table2 td:first-child { width: 52px; min-width: 52px; max-width: 52px; padding: 4px 2px; }
+      #table2 th:not(:first-child), #table2 td:not(:first-child) { width: calc(100vw - 118px); min-width: calc(100vw - 118px); max-width: calc(100vw - 118px); }
     }
   </style>
 </head>
@@ -175,12 +177,12 @@
         </div>
       </div>
     </div>
-    <div class="vps-nav-bar">
+    <div class="scroll-container" id="scroll2"><table id="table2"></table></div>
+    <div class="vps-nav-bar" style="margin: 6px 2px 0;">
       <button type="button" id="vpsPrevWeekBtn" class="vps-nav-btn" onclick="stepVpsWeek(-1)">◀ Пред.</button>
       <span id="vpsWeekIndicator" class="vps-nav-label">Неделя</span>
       <button type="button" id="vpsNextWeekBtn" class="vps-nav-btn" onclick="stepVpsWeek(1)">След. ▶</button>
     </div>
-    <div class="scroll-container" id="scroll2"><table id="table2"></table></div>
     <div class="vps-sheet-footer">
       <button type="button" class="vps-pill-btn secondary" onclick="closeVpsSheet(false)">▼ Свернуть график</button>
     </div>
@@ -213,6 +215,6 @@
   <div class="vps-pill-bar">
     <button type="button" class="vps-pill-btn" onclick="openVpsSheet()">▲ График ВПС</button>
   </div>
-  <script src="app.js?v=35"></script>
+  <script src="app.js?v=36"></script>
 </body>
 </html>
