@@ -6,7 +6,7 @@ const EDITOR_KEY_STORAGE = 'grafik_editor_secret_v2', EXPECTED_SECRET = '8482', 
 let editorSecret = '';
 try { editorSecret = localStorage.getItem(EDITOR_KEY_STORAGE) || ''; } catch (e) {}
 let isViewOnlyMode = (editorSecret !== EXPECTED_SECRET), isForceReadOnly = false;
-let isEditEnabled1 = false, isEditEnabled2 = false, pendingEditTable = 0;
+let isEditEnabled1 = false, isEditEnabled2 = false, isVpsArchiveMode = false, pendingEditTable = 0;
 let cachedData = null, isSyncing = false, mainActiveCol = -1, vpsActiveCol = -1;
 const colSliderState = { table1: { idx: 0, max: 0 }, table2: { idx: 0, max: 0 } };
 const MONTHS_RU = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
@@ -35,15 +35,7 @@ function setTableColumnIndex(tableId, targetIdx, instant) {
   state.idx = clamped;
   const stickyWidth = headers[0].offsetWidth;
   const targetHeader = headers[clamped + 1];
-  let offset = targetHeader ? Math.max(0, targetHeader.offsetLeft - stickyWidth) : 0;
-
-  if (tableId === 'table2' && clamped > 0 && targetHeader) {
-    const container = document.getElementById('scroll2');
-    const visibleArea = container ? (container.clientWidth - stickyWidth) : 0;
-    const peekLeft = Math.max(0, Math.floor((visibleArea - targetHeader.offsetWidth) / 2));
-    offset = Math.max(0, offset - peekLeft);
-  }
-
+  const offset = targetHeader ? Math.max(0, targetHeader.offsetLeft - stickyWidth) : 0;
   const cells = table.querySelectorAll('th:not(:first-child), td:not(:first-child)');
   const transitionVal = instant ? 'none' : 'transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1)';
   cells.forEach(cell => {
@@ -55,7 +47,7 @@ function setTableColumnIndex(tableId, targetIdx, instant) {
 
 function resetToCurrentWeeks(instant) {
   if (mainActiveCol > 0) setTableColumnIndex('table1', mainActiveCol - 1, instant);
-  if (vpsActiveCol > 0) setTableColumnIndex('table2', vpsActiveCol - 1, instant);
+  if (!isVpsArchiveMode && vpsActiveCol > 0) setTableColumnIndex('table2', vpsActiveCol - 1, instant);
 }
 function updateVpsNavUI() {
   const state = colSliderState.table2;
@@ -67,7 +59,8 @@ function updateVpsNavUI() {
   prevBtn.disabled = state.idx <= 0;
   nextBtn.disabled = state.idx >= state.max;
   const total = state.max + 1;
-  indicator.textContent = total > 0 ? `Неделя ${state.idx + 1} из ${total}` : 'Неделя';
+  const prefix = isVpsArchiveMode ? 'Архив' : 'Неделя';
+  indicator.textContent = total > 0 ? `${prefix} ${state.idx + 1} из ${total}` : prefix;
 }
 
 function stepVpsWeek(delta) {
@@ -76,27 +69,71 @@ function stepVpsWeek(delta) {
   setTableColumnIndex('table2', state.idx + delta, false);
 }
 
+function getActiveVpsRows() {
+  if (!cachedData) return [];
+  if (isVpsArchiveMode) {
+    return (cachedData.archive2 && cachedData.archive2.length && cachedData.archive2[0].length > 1)
+      ? cachedData.archive2
+      : [['ВПС', 'Архив пуст'], ['Кто', '—'], ['Тема', 'Прошедших недель пока нет.']];
+  }
+  return cachedData.table2 || [];
+}
+
+function toggleVpsArchive() {
+  isVpsArchiveMode = !isVpsArchiveMode;
+  if (isVpsArchiveMode) {
+    isEditEnabled2 = false;
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
+  }
+  updateEditToggleUI();
+  if (cachedData) {
+    vpsActiveCol = renderTable('table2', getActiveVpsRows(), 2);
+    const total = Math.max(0, (getActiveVpsRows()[0] || []).length - 2);
+    if (isVpsArchiveMode) {
+      setTableColumnIndex('table2', total, true);
+    } else if (vpsActiveCol > 0) {
+      setTableColumnIndex('table2', vpsActiveCol - 1, true);
+    } else {
+      setTableColumnIndex('table2', 0, true);
+    }
+  }
+}
+
 function updateEditToggleUI() {
   const hidden = Boolean(OFFLINE_SNAPSHOT || isForceReadOnly);
   const active1 = !isViewOnlyMode && isEditEnabled1;
-  const active2 = !isViewOnlyMode && isEditEnabled2;
+  const active2 = !isViewOnlyMode && isEditEnabled2 && !isVpsArchiveMode;
 
   const vpsBar = document.getElementById('vpsEditBar');
-  const vpsStatusText = document.getElementById('vpsEditStatusText');
-  if (vpsBar) vpsBar.style.display = hidden ? 'none' : 'flex';
-  if (vpsStatusText) {
-    vpsStatusText.textContent = active2 ? 'Режим правки' : 'Режим просмотра';
-    vpsStatusText.style.color = active2 ? '#3b6ea5' : '#5f6368';
+  if (vpsBar) {
+    vpsBar.style.display = 'flex';
+    if (isVpsArchiveMode) vpsBar.classList.add('archive-active');
+    else vpsBar.classList.remove('archive-active');
+  }
+
+  const archBtn = document.getElementById('vpsArchiveToggleBtn');
+  const archGroup = document.getElementById('vpsArchiveControlGroup');
+  if (archBtn && archGroup) {
+    archBtn.setAttribute('aria-checked', isVpsArchiveMode ? 'true' : 'false');
+    if (isVpsArchiveMode) {
+      archBtn.classList.add('active');
+      archGroup.classList.add('active');
+    } else {
+      archBtn.classList.remove('active');
+      archGroup.classList.remove('active');
+    }
   }
 
   const items = [
-    { btn: document.getElementById('editToggleBtn'), group: document.getElementById('editControlGroup'), active: active1 },
-    { btn: document.getElementById('vpsEditToggleBtn'), group: document.getElementById('vpsEditControlGroup'), active: active2 }
+    { btn: document.getElementById('editToggleBtn'), group: document.getElementById('editControlGroup'), active: active1, hideItem: hidden },
+    { btn: document.getElementById('vpsEditToggleBtn'), group: document.getElementById('vpsEditControlGroup'), active: active2, hideItem: hidden || isVpsArchiveMode }
   ];
 
-  items.forEach(({ btn, group, active }) => {
+  items.forEach(({ btn, group, active, hideItem }) => {
     if (!btn) return;
-    if (hidden) {
+    if (hideItem) {
       if (group) group.style.display = 'none';
       else btn.style.display = 'none';
       return;
@@ -124,7 +161,7 @@ function applyEditModeState(tableIndex, enabled) {
       setTableColumnIndex('table1', idx1, true);
     } else if (tableIndex === 2) {
       const idx2 = colSliderState.table2.idx;
-      vpsActiveCol = renderTable('table2', cachedData.table2, 2);
+      vpsActiveCol = renderTable('table2', getActiveVpsRows(), 2);
       setTableColumnIndex('table2', idx2, true);
     }
   }
@@ -147,7 +184,7 @@ function turnOffAllEditModes() {
     }
     if (had2) {
       const idx2 = colSliderState.table2.idx;
-      vpsActiveCol = renderTable('table2', cachedData.table2, 2);
+      vpsActiveCol = renderTable('table2', getActiveVpsRows(), 2);
       setTableColumnIndex('table2', idx2, true);
     }
   }
@@ -155,6 +192,7 @@ function turnOffAllEditModes() {
 function toggleEditMode(tableIndex) {
   if (OFFLINE_SNAPSHOT || isForceReadOnly) return;
   const targetIdx = tableIndex === 2 ? 2 : 1;
+  if (targetIdx === 2 && isVpsArchiveMode) return;
   if (isViewOnlyMode) {
     pendingEditTable = targetIdx;
     const modal = document.getElementById('secretModal'), input = document.getElementById('secretCodeInput');
@@ -190,8 +228,14 @@ function openVpsSheet() {
   sheet.classList.add('open');
   try { history.pushState({ vpsOpen: true }, ''); } catch (e) {}
   requestAnimationFrame(() => {
-    if (vpsActiveCol > 0) setTableColumnIndex('table2', vpsActiveCol - 1, true);
-    else updateVpsNavUI();
+    if (isVpsArchiveMode) {
+      const total = Math.max(0, (getActiveVpsRows()[0] || []).length - 2);
+      setTableColumnIndex('table2', total, true);
+    } else if (vpsActiveCol > 0) {
+      setTableColumnIndex('table2', vpsActiveCol - 1, true);
+    } else {
+      updateVpsNavUI();
+    }
   });
 }
 
@@ -200,6 +244,13 @@ function closeVpsSheet(fromPopState) {
   if (!sheet || !sheet.classList.contains('open')) return;
   sheet.style.transform = '';
   sheet.classList.remove('open');
+  if (isVpsArchiveMode) {
+    isVpsArchiveMode = false;
+    updateEditToggleUI();
+    if (cachedData) {
+      vpsActiveCol = renderTable('table2', getActiveVpsRows(), 2);
+    }
+  }
   turnOffAllEditModes();
   resetToCurrentWeeks(true);
   if (!fromPopState && history.state && history.state.vpsOpen) {
@@ -269,7 +320,7 @@ function renderTable(tableId, rows, tableIndex) {
   const currentWeekLabel = getCurrentWeekLabel(tableIndex);
   let activeCol = -1;
   const recentEdits = (cachedData && cachedData.recentEdits) ? cachedData.recentEdits : {};
-  const tableEditFlag = tableIndex === 1 ? isEditEnabled1 : isEditEnabled2;
+  const tableEditFlag = tableIndex === 1 ? isEditEnabled1 : (isEditEnabled2 && !isVpsArchiveMode);
   const canEdit = !isViewOnlyMode && !isForceReadOnly && !OFFLINE_SNAPSHOT && tableEditFlag;
   const headerRow = rows.at(0) || [], nowMs = Date.now(), mappedRows = rows.map((row, idx) => ({ row, origIdx: idx }));
   const swapRaspAndZakl = (startIdx, endIdx) => {
@@ -311,9 +362,9 @@ function renderTable(tableId, rows, tableIndex) {
     row.forEach((cellVal, cIdx) => {
       const cell = document.createElement(visualIdx === 0 ? 'th' : 'td');
       let formattedVal = ((visualIdx === 0 || isSubHeader) && cIdx > 0) ? String(cellVal).replace(/\s*воскресенье/i, '\nвоскресенье') : cellVal;
-      if (tableIndex === 2 && visualIdx === 0 && cIdx === 0) formattedVal = 'ВПС';
+      if (tableIndex === 2 && visualIdx === 0 && cIdx === 0) formattedVal = isVpsArchiveMode ? 'Архив' : 'ВПС';
       if (visualIdx === 0 && cIdx > 0 && String(cellVal).includes(currentWeekLabel)) activeCol = cIdx;
-      if (visualIdx > 0 && cIdx > 0 && !isSpacer && !isSubHeader) {
+      if (tableIndex === 1 && visualIdx > 0 && cIdx > 0 && !isSpacer && !isSubHeader) {
         const hKey = normalizeHeaderKey(headerRow.at(cIdx)), exp = recentEdits[`${tableIndex}_${origIdx}_${hKey}`];
         if (exp && exp > nowMs) cell.classList.add('edited-cell');
       }
@@ -393,12 +444,12 @@ function initColumnSnap(scrollId, tableId) {
 }
 
 function saveCell(tableIndex, rowIndex, colIndex, value, cellElement) {
-  const tableEditFlag = tableIndex === 1 ? isEditEnabled1 : isEditEnabled2;
+  const tableEditFlag = tableIndex === 1 ? isEditEnabled1 : (isEditEnabled2 && !isVpsArchiveMode);
   if (isViewOnlyMode || isForceReadOnly || OFFLINE_SNAPSHOT || !tableEditFlag) return;
   const status = document.getElementById('syncStatus');
   status.textContent = 'Сохранение...';
   const localStamp = formatClientStamp();
-  if (cellElement) cellElement.classList.add('edited-cell');
+  if (cellElement && tableIndex === 1) cellElement.classList.add('edited-cell');
   if (cachedData) {
     const targetTable = tableIndex === 1 ? cachedData.table1 : cachedData.table2;
     if (targetTable && targetTable.at(rowIndex)) {
@@ -442,14 +493,19 @@ function applyData(data, preserveScroll) {
   cachedData = data;
   renderLastUpdated(data.lastUpdated || '');
   mainActiveCol = renderTable('table1', data.table1, 1);
-  vpsActiveCol = renderTable('table2', data.table2, 2);
+  vpsActiveCol = renderTable('table2', getActiveVpsRows(), 2);
   requestAnimationFrame(() => {
     if (preserveScroll) {
       setTableColumnIndex('table1', prevIdx1, true);
       setTableColumnIndex('table2', prevIdx2, true);
     } else {
       if (mainActiveCol > 0) setTableColumnIndex('table1', mainActiveCol - 1, true);
-      if (vpsActiveCol > 0) setTableColumnIndex('table2', vpsActiveCol - 1, true);
+      if (isVpsArchiveMode) {
+        const total = Math.max(0, (getActiveVpsRows()[0] || []).length - 2);
+        setTableColumnIndex('table2', total, true);
+      } else if (vpsActiveCol > 0) {
+        setTableColumnIndex('table2', vpsActiveCol - 1, true);
+      }
     }
   });
   const dlBtn = document.getElementById('downloadOfflineBtn');
@@ -520,11 +576,21 @@ function loadTables() {
     if (status) { status.style.color = '#d93025'; status.textContent = 'Нет сети\nГрафик не обновляется'; }
   });
   window.addEventListener('pagehide', () => {
+    if (isVpsArchiveMode) {
+      isVpsArchiveMode = false;
+      updateEditToggleUI();
+      if (cachedData) vpsActiveCol = renderTable('table2', getActiveVpsRows(), 2);
+    }
     turnOffAllEditModes();
     resetToCurrentWeeks(true);
   });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
+      if (isVpsArchiveMode) {
+        isVpsArchiveMode = false;
+        updateEditToggleUI();
+        if (cachedData) vpsActiveCol = renderTable('table2', getActiveVpsRows(), 2);
+      }
       turnOffAllEditModes();
       resetToCurrentWeeks(true);
     } else if (document.visibilityState === 'visible') {
