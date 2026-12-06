@@ -1,4 +1,4 @@
-const CACHE_NAME = 'grafik-dual-offline-v53';
+const CACHE_NAME = 'grafik-dual-offline-v54';
 const ASSETS = [
   './',
   './index.html',
@@ -11,6 +11,12 @@ self.addEventListener('install', event => {
       .then(cache => cache.addAll(ASSETS))
       .then(() => self.skipWaiting())
   );
+});
+
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', event => {
