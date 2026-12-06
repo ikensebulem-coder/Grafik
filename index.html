@@ -39,7 +39,7 @@
     .vps-pill-bar { flex-shrink: 0; padding: 6px 0 4px; background: #f2f4f7; z-index: 20; }
     .vps-pill-btn { width: 100%; height: 34px; background: #1a73e8; color: #ffffff; border: none; border-radius: 999px; font-size: 14px; font-weight: bold; letter-spacing: 0.4px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 2px 8px rgba(26, 115, 232, 0.3); -webkit-tap-highlight-color: transparent; }
     .vps-pill-btn:active { background: #1557b0; }
-    .vps-pill-btn.secondary { background: #e8ecf1; color: #202124; box-shadow: none; border: 1px solid #cfd5dd; }
+    .vps-pill-btn.secondary { width: auto; padding: 0 24px; background: #e8ecf1; color: #202124; box-shadow: none; border: 1px solid #cfd5dd; }
     .vps-pill-btn.secondary:active { background: #dce2ea; }
     .vps-sheet { display: flex; flex-direction: column; position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; z-index: 9995; background: #f5f7fa; padding: 28px 12px 14px; overflow: hidden; transform: translate3d(0, 100%, 0); visibility: hidden; pointer-events: none; transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.38s; will-change: transform; }
     .vps-sheet.open { transform: translate3d(0, 0, 0); visibility: visible; pointer-events: auto; transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s; }
@@ -50,24 +50,26 @@
     .vps-verse-box.main-verse .vps-verse-ref { font-size: 12.5px; margin-bottom: 2px; }
     .vps-verse-box.main-verse .vps-verse-text { font-size: 15px; }
     .vps-sheet-handle { width: 42px; height: 4px; background: #cbd2d9; border-radius: 4px; margin: 0 auto 6px; flex-shrink: 0; }
-    .vps-edit-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 24px; margin: 0 2px 6px; background: #eceff4; border: 1px solid #d5dbe3; border-radius: 999px; flex-shrink: 0; }
-    .vps-edit-bar .edit-control-group { display: flex; justify-content: space-between; align-items: center; width: 100%; }
-    .vps-edit-bar .switch-label { font-size: 12px; color: #4a4f55; font-weight: 600; }
+    .vps-edit-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 14px; margin: 0 2px 6px; background: #eceff4; border: 1px solid #d5dbe3; border-radius: 999px; flex-shrink: 0; transition: background 0.2s ease, border-color 0.2s ease; }
+    .vps-edit-bar.archive-active { background: #fef3c7; border-color: #f59e0b; }
+    .vps-edit-bar .switch-label { font-size: 11.5px; color: #4a4f55; font-weight: 600; }
     .vps-edit-bar .edit-control-group.active .switch-label { color: #3b6ea5; }
+    .vps-edit-bar .archive-group.active .switch-label { color: #b45309; }
     .vps-edit-bar .switch-track { background: #c5cbd3; }
     .vps-edit-bar .edit-switch-wrap.active .switch-track { background: #5a87b8; }
-    .vps-nav-bar { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; margin: 0 2px 6px; background: #e8f0fe; border: 1px solid #c2d7fa; border-radius: 10px; flex-shrink: 0; }
+    .vps-edit-bar .archive-group .edit-switch-wrap.active .switch-track { background: #d97706; }
+    .vps-nav-bar { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; margin: 6px 2px 0; background: #e8f0fe; border: 1px solid #c2d7fa; border-radius: 10px; flex-shrink: 0; }
     .vps-nav-btn { background: #1a73e8; color: #ffffff; border: none; border-radius: 7px; padding: 5px 12px; font-size: 13px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; -webkit-tap-highlight-color: transparent; }
     .vps-nav-btn:disabled { background: #cbd2d9; color: #7b8794; cursor: default; }
     .vps-nav-btn:not(:disabled):active { background: #1557b0; }
     .vps-nav-label { font-size: 13px; font-weight: bold; color: #174ea6; text-align: center; }
     #scroll2 { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; border-radius: 10px; touch-action: pan-y; }
     #table2 { height: 100%; min-height: 100%; }
-    #table2 tr:nth-child(2) td { height: 38px; min-height: 38px; max-height: 38px; padding: 3px 6px; }
+    #table2 tr:nth-child(2) td { height: 38px; min-height: 38px; max-height: 38px; padding: 3px 6px; font-weight: bold; }
     #table2 tr:nth-child(3) td { height: auto; vertical-align: top !important; }
     #table2 tr:nth-child(3) td.tema-cell { height: 100%; }
     #table2 .tema-editor { height: 100%; min-height: 180px; }
-    .vps-sheet-footer { padding-top: 6px; flex-shrink: 0; }
+    .vps-sheet-footer { padding-top: 6px; flex-shrink: 0; display: flex; justify-content: center; }
     .section { flex: 1; min-height: 0; display: flex; flex-direction: column; background: transparent; border: none; padding: 0; margin-bottom: 0; }
     .scroll-container { overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; border: 2px solid #5f6368; border-radius: 10px; position: relative; background: #fcfcfd; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); touch-action: pan-y; }
     #scroll1 { flex: 1; min-height: 0; }
@@ -87,8 +89,7 @@
     td.edited-cell, #table1 tr.beige-row td.edited-cell, td.edited-cell .tema-editor { background-color: #d6eedb !important; }
     #table1 tr.spacer-row td { height: 10px; padding: 0; background-color: #e4e8ee !important; border-right: none; border-top: 2px solid #5f6368; border-bottom: 2px solid #5f6368; cursor: default; }
     #table1 tr.spacer-row td:first-child { border-right: 2px solid #5f6368; }
-    #table2 th:first-child, #table2 td:first-child { width: 58px; min-width: 58px; max-width: 58px; padding: 4px 2px; }
-    #table2 th:not(:first-child), #table2 td:not(:first-child) { width: calc(100vw - 140px); min-width: calc(100vw - 140px); max-width: calc(100vw - 140px); }
+    #table2 th:not(:first-child), #table2 td:not(:first-child) { width: calc(100vw - 161px); min-width: calc(100vw - 161px); max-width: calc(100vw - 161px); }
     #table2 tr:nth-child(3) td:first-child { text-align: center !important; vertical-align: top !important; padding-top: 10px; }
     td.tema-cell { padding: 0 !important; vertical-align: top !important; text-align: left !important; height: 54px; }
     .tema-editor { width: 100%; min-height: 54px; padding: 6px 8px; font-size: 15px; text-align: left; vertical-align: top; outline: none; white-space: pre-line; word-break: break-word; }
@@ -112,8 +113,8 @@
       .vps-verse-text { font-size: 15px; }
       .vps-verse-box.main-verse .vps-verse-ref { font-size: 12px; }
       .vps-verse-box.main-verse .vps-verse-text { font-size: 14px; }
-      .vps-edit-bar { padding: 5px 20px; margin: 0 2px 6px; }
-      .vps-edit-bar .switch-label { font-size: 11.5px; }
+      .vps-edit-bar { padding: 5px 12px; margin: 0 2px 6px; gap: 6px; }
+      .vps-edit-bar .switch-label { font-size: 11px; }
       .vps-nav-bar { padding: 4px 6px; margin: 6px 2px 0; }
       .vps-nav-btn { padding: 4px 10px; font-size: 12px; }
       .vps-nav-label { font-size: 12px; }
@@ -136,8 +137,7 @@
       th, td { width: 88px; min-width: 88px; max-width: 88px; padding: 5px 2px; }
       #table1 td { padding: 7px 2px; height: 33px; }
       td:first-child, th:first-child { width: 92px; min-width: 92px; max-width: 92px; padding: 4px 2px; }
-      #table2 th:first-child, #table2 td:first-child { width: 52px; min-width: 52px; max-width: 52px; padding: 4px 2px; }
-      #table2 th:not(:first-child), #table2 td:not(:first-child) { width: calc(100vw - 118px); min-width: calc(100vw - 118px); max-width: calc(100vw - 118px); }
+      #table2 th:not(:first-child), #table2 td:not(:first-child) { width: calc(100vw - 126px); min-width: calc(100vw - 126px); max-width: calc(100vw - 126px); }
     }
   </style>
 </head>
@@ -170,6 +170,12 @@
     </div>
     <div class="vps-sheet-handle"></div>
     <div id="vpsEditBar" class="vps-edit-bar">
+      <div id="vpsArchiveControlGroup" class="edit-control-group archive-group">
+        <span class="switch-label">Архив</span>
+        <div id="vpsArchiveToggleBtn" class="edit-switch-wrap" role="switch" aria-checked="false" onclick="toggleVpsArchive()">
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </div>
+      </div>
       <div id="vpsEditControlGroup" class="edit-control-group">
         <span class="switch-label">Редактировать таблицу</span>
         <div id="vpsEditToggleBtn" class="edit-switch-wrap" role="switch" aria-checked="false" onclick="toggleEditMode(2)">
@@ -178,7 +184,7 @@
       </div>
     </div>
     <div class="scroll-container" id="scroll2"><table id="table2"></table></div>
-    <div class="vps-nav-bar" style="margin: 6px 2px 0;">
+    <div class="vps-nav-bar">
       <button type="button" id="vpsPrevWeekBtn" class="vps-nav-btn" onclick="stepVpsWeek(-1)">◀ Пред.</button>
       <span id="vpsWeekIndicator" class="vps-nav-label">Неделя</span>
       <button type="button" id="vpsNextWeekBtn" class="vps-nav-btn" onclick="stepVpsWeek(1)">След. ▶</button>
@@ -215,6 +221,6 @@
   <div class="vps-pill-bar">
     <button type="button" class="vps-pill-btn" onclick="openVpsSheet()">▲ График ВПС</button>
   </div>
-  <script src="app.js?v=36"></script>
+  <script src="app.js?v=40"></script>
 </body>
 </html>
