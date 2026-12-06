@@ -436,3 +436,145 @@ function saveCell(tableIndex, rowIndex, colIndex, value, cellElement) {
 
   fetch(API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'updateCell', secret: editorSecret, tableIndex: tableIndex, rowIndex: rowIndex, colIndex: colIndex, value: value }) }).then(() => onSaved(null)).catch(onError);
 }
+function applyData(data, preserveScroll) {
+  const prevIdx1 = colSliderState.table1.idx;
+  const prevIdx2 = colSliderState.table2.idx;
+  cachedData = data;
+  renderLastUpdated(data.lastUpdated || '');
+  mainActiveCol = renderTable('table1', data.table1, 1);
+  vpsActiveCol = renderTable('table2', data.table2, 2);
+  requestAnimationFrame(() => {
+    if (preserveScroll) {
+      setTableColumnIndex('table1', prevIdx1, true);
+      setTableColumnIndex('table2', prevIdx2, true);
+    } else {
+      if (mainActiveCol > 0) setTableColumnIndex('table1', mainActiveCol - 1, true);
+      if (vpsActiveCol > 0) setTableColumnIndex('table2', vpsActiveCol - 1, true);
+    }
+  });
+  const dlBtn = document.getElementById('downloadOfflineBtn');
+  if (dlBtn) { if (OFFLINE_SNAPSHOT || isApkApp) dlBtn.style.display = 'none'; else dlBtn.style.display = 'inline-block'; }
+}
+
+function openDownloadModal() { if (cachedData) document.getElementById('confirmModal').style.display = 'flex'; }
+function closeDownloadModal() { document.getElementById('confirmModal').style.display = 'none'; }
+function confirmAndDownload() { closeDownloadModal(); downloadOfflineFile(); }
+
+function downloadOfflineFile() {
+  if (!cachedData) return;
+  const now = new Date(), pad = n => String(n).padStart(2, '0');
+  const stamp = `${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const snapshotPayload = JSON.stringify({ savedAt: stamp, data: cachedData }).replace(/<\/script>/gi, '<\\/script>');
+  const cloneDoc = document.documentElement.cloneNode(true);
+  const cloneHint = cloneDoc.querySelector('#viewerHint'); if (cloneHint) cloneHint.style.display = 'block';
+  const cloneEditBtn = cloneDoc.querySelector('#editToggleBtn'); if (cloneEditBtn) cloneEditBtn.style.display = 'none';
+  const cloneVpsEditBtn = cloneDoc.querySelector('#vpsEditToggleBtn'); if (cloneVpsEditBtn) cloneVpsEditBtn.style.display = 'none';
+  const cloneModal = cloneDoc.querySelector('#confirmModal'); if (cloneModal) cloneModal.style.display = 'none';
+  const cloneSecretModal = cloneDoc.querySelector('#secretModal'); if (cloneSecretModal) cloneSecretModal.style.display = 'none';
+  let html = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
+  html = html.replace('const OFFLINE_SNAPSHOT = null;', `const OFFLINE_SNAPSHOT = ${snapshotPayload};`);
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' }), url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = `График_${pad(now.getDate())}-${pad(now.getMonth() + 1)}.html`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function syncWithServer(hasLocalCache, preserveScroll) {
+  if (isSyncing || OFFLINE_SNAPSHOT) return;
+  if (!navigator.onLine) {
+    const status = document.getElementById('syncStatus');
+    if (status) { status.style.color = '#d93025'; status.textContent = 'Нет сети\nГрафик не обновляется'; }
+    return;
+  }
+  isSyncing = true;
+  const status = document.getElementById('syncStatus');
+  status.style.color = '#1a73e8';
+  status.textContent = 'Синхронизация...';
+  const onLoaded = data => {
+    isSyncing = false;
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (e) {}
+    applyData(data, preserveScroll);
+    status.style.color = '#1a73e8';
+    status.textContent = 'В сети';
+  };
+  const onLoadError = () => {
+    isSyncing = false;
+    status.style.color = '#d93025';
+    status.textContent = 'Нет сети\nГрафик не обновляется';
+  };
+  fetch(`${API_URL}?api=1&t=${Date.now()}`, { redirect: 'follow' })
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(onLoaded)
+    .catch(onLoadError);
+}
+
+function loadTables() {
+  const hint = document.getElementById('viewerHint'); if (hint) hint.style.display = 'none';
+  updateEditToggleUI();
+  let hasLocalCache = false;
+  try { const raw = localStorage.getItem(CACHE_KEY); if (raw) { applyData(JSON.parse(raw), false); hasLocalCache = true; } } catch (e) {}
+  syncWithServer(hasLocalCache, false);
+  window.addEventListener('online', () => { syncWithServer(!!cachedData, true); });
+  window.addEventListener('offline', () => {
+    const status = document.getElementById('syncStatus');
+    if (status) { status.style.color = '#d93025'; status.textContent = 'Нет сети\nГрафик не обновляется'; }
+  });
+  window.addEventListener('pagehide', () => {
+    turnOffAllEditModes();
+    resetToCurrentWeeks(true);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      turnOffAllEditModes();
+      resetToCurrentWeeks(true);
+    } else if (document.visibilityState === 'visible') {
+      turnOffAllEditModes();
+      resetToCurrentWeeks(true);
+      if (navigator.onLine) syncWithServer(!!cachedData, false);
+      else {
+        const status = document.getElementById('syncStatus');
+        if (status) { status.style.color = '#d93025'; status.textContent = 'Нет сети\nГрафик не обновляется'; }
+      }
+    }
+  });
+}
+
+function bootApp() {
+  if (isApkApp) document.body.classList.add('apk-mode');
+  initColumnSnap('scroll1', 'table1');
+  initColumnSnap('scroll2', 'table2');
+  initVpsSwipeAndBack();
+  const input = document.getElementById('secretCodeInput');
+  if (input) input.addEventListener('keydown', e => { if (e.key === 'Enter') submitSecretCode(); });
+  loadTables();
+}
+
+if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', bootApp); else bootApp();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    let refreshing = false;
+    const reloadOnce = () => {
+      if (!refreshing) {
+        refreshing = true;
+        window.location.reload();
+      }
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', reloadOnce);
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
+      reg.update().catch(() => {});
+      if (reg.waiting) {
+        reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+      }
+      reg.addEventListener('updatefound', () => {
+        const newWorker = reg.installing;
+        if (!newWorker) return;
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            newWorker.postMessage({ type: 'SKIP_WAITING' });
+          }
+        });
+      });
+    }).catch(() => {});
+  });
+}
