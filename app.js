@@ -549,14 +549,30 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     let refreshing = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
+    const reloadOnce = () => {
       if (!refreshing) {
         refreshing = true;
         window.location.reload();
       }
-    });
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', reloadOnce);
     navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
       reg.update().catch(() => {});
+      if (reg.waiting) {
+        reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+      }
+      reg.addEventListener('updatefound', () => {
+        const newWorker = reg.installing;
+        if (!newWorker) return;
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            newWorker.postMessage({ type: 'SKIP_WAITING' });
+          }
+        });
+      });
     }).catch(() => {});
+  });
+}
+
   });
 }
