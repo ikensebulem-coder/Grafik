@@ -69,6 +69,16 @@
     #table2 tr:nth-child(3) td { height: auto; vertical-align: top !important; }
     #table2 tr:nth-child(3) td.tema-cell { height: 100%; }
     #table2 .tema-editor { height: 100%; min-height: 180px; }
+    .vps-archive-list { display: none; flex: 1; min-height: 0; flex-direction: column; gap: 8px; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 2px 2px 6px; touch-action: pan-y; }
+    .vps-archive-card { background: #ffffff; border: 1.5px solid #d5dbe3; border-left: 4px solid #d97706; border-radius: 10px; padding: 10px 12px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05); flex-shrink: 0; }
+    .vps-archive-card-header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid #eef1f5; }
+    .vps-archive-date { font-size: 13px; font-weight: bold; color: #92400e; background: #fef3c7; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+    .vps-archive-who { font-size: 14px; font-weight: bold; color: #202124; text-align: right; word-break: break-word; }
+    .vps-archive-topic { font-size: 14.5px; color: #202124; line-height: 1.35; white-space: pre-line; word-break: break-word; }
+    .vps-archive-topic.empty { color: #80868b; font-style: italic; }
+    .vps-archive-extra { margin-top: 6px; padding-top: 5px; border-top: 1px dashed #e4e8ee; font-size: 13px; color: #3c4043; white-space: pre-line; word-break: break-word; }
+    .vps-archive-empty { margin: auto; text-align: center; color: #5f6368; font-size: 15px; padding: 24px 16px; background: #ffffff; border: 1.5px dashed #cbd2d9; border-radius: 12px; width: 100%; }
+
     .vps-sheet-footer { padding-top: 6px; flex-shrink: 0; display: flex; justify-content: center; }
     .section { flex: 1; min-height: 0; display: flex; flex-direction: column; background: transparent; border: none; padding: 0; margin-bottom: 0; }
     .scroll-container { overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; border: 2px solid #5f6368; border-radius: 10px; position: relative; background: #fcfcfd; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); touch-action: pan-y; }
@@ -118,6 +128,10 @@
       .vps-nav-bar { padding: 4px 6px; margin: 6px 2px 0; }
       .vps-nav-btn { padding: 4px 10px; font-size: 12px; }
       .vps-nav-label { font-size: 12px; }
+      .vps-archive-card { padding: 9px 10px; }
+      .vps-archive-date { font-size: 12.5px; }
+      .vps-archive-who { font-size: 13.5px; }
+      .vps-archive-topic { font-size: 14px; }
       .viewer-hint { margin: 4px; border-radius: 4px; }
       .top-status-row { padding: 0 4px 4px; min-height: 30px; }
       #syncStatus { font-size: 11px; line-height: 1.15; }
@@ -184,7 +198,8 @@
       </div>
     </div>
     <div class="scroll-container" id="scroll2"><table id="table2"></table></div>
-    <div class="vps-nav-bar">
+    <div id="vpsArchiveList" class="vps-archive-list"></div>
+    <div id="vpsNavBar" class="vps-nav-bar">
       <button type="button" id="vpsPrevWeekBtn" class="vps-nav-btn" onclick="stepVpsWeek(-1)">◀ Пред.</button>
       <span id="vpsWeekIndicator" class="vps-nav-label">Неделя</span>
       <button type="button" id="vpsNextWeekBtn" class="vps-nav-btn" onclick="stepVpsWeek(1)">След. ▶</button>
@@ -221,6 +236,6 @@
   <div class="vps-pill-bar">
     <button type="button" class="vps-pill-btn" onclick="openVpsSheet()">▲ График ВПС</button>
   </div>
-  <script src="app.js?v=41"></script>
+  <script src="app.js?v=42"></script>
 </body>
 </html>
