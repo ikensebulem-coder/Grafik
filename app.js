@@ -43,11 +43,30 @@ function setTableColumnIndex(tableId, targetIdx, instant) {
     cell.style.transition = transitionVal;
     cell.style.transform = `translate3d(-${offset}px, 0, 0)`;
   });
+  if (tableId === 'table2') updateVpsNavUI();
 }
-
 function resetToCurrentWeeks(instant) {
   if (mainActiveCol > 0) setTableColumnIndex('table1', mainActiveCol - 1, instant);
   if (vpsActiveCol > 0) setTableColumnIndex('table2', vpsActiveCol - 1, instant);
+}
+
+function updateVpsNavUI() {
+  const state = colSliderState.table2;
+  const prevBtn = document.getElementById('vpsPrevWeekBtn');
+  const nextBtn = document.getElementById('vpsNextWeekBtn');
+  const indicator = document.getElementById('vpsWeekIndicator');
+  if (!state || !prevBtn || !nextBtn || !indicator) return;
+
+  prevBtn.disabled = state.idx <= 0;
+  nextBtn.disabled = state.idx >= state.max;
+  const total = state.max + 1;
+  indicator.textContent = total > 0 ? `Неделя ${state.idx + 1} из ${total}` : 'Неделя';
+}
+
+function stepVpsWeek(delta) {
+  const state = colSliderState.table2;
+  if (!state) return;
+  setTableColumnIndex('table2', state.idx + delta, false);
 }
 
 function updateEditToggleUI() {
@@ -87,7 +106,6 @@ function updateEditToggleUI() {
     }
   });
 }
-
 function applyEditModeState(tableIndex, enabled) {
   if (tableIndex === 1) isEditEnabled1 = enabled;
   else if (tableIndex === 2) isEditEnabled2 = enabled;
@@ -167,6 +185,7 @@ function openVpsSheet() {
   try { history.pushState({ vpsOpen: true }, ''); } catch (e) {}
   requestAnimationFrame(() => {
     if (vpsActiveCol > 0) setTableColumnIndex('table2', vpsActiveCol - 1, true);
+    else updateVpsNavUI();
   });
 }
 
@@ -181,7 +200,6 @@ function closeVpsSheet(fromPopState) {
     try { history.back(); } catch (e) {}
   }
 }
-
 function initVpsSwipeAndBack() {
   const sheet = document.getElementById('vpsSheet');
   if (!sheet) return;
@@ -238,6 +256,7 @@ function getCurrentWeekLabel(tableIndex) {
   if (tableIndex === 2) targetDate.setDate(targetDate.getDate() + 6);
   return `${targetDate.getDate()} ${MONTHS_RU.at(targetDate.getMonth())}`;
 }
+
 function renderTable(tableId, rows, tableIndex) {
   const table = document.getElementById(tableId);
   table.innerHTML = '';
@@ -296,17 +315,24 @@ function renderTable(tableId, rows, tableIndex) {
       if (isTemaRow && cIdx > 0) {
         cell.classList.add('tema-cell');
         const editor = document.createElement('div');
-        editor.className = 'tema-editor'; editor.textContent = cellVal;
+        editor.className = 'tema-editor';
+        editor.textContent = cellVal;
         if (canEdit) {
           editor.contentEditable = 'true';
-          editor.addEventListener('blur', () => { if (editor.textContent !== cellVal) saveCell(tableIndex, origIdx, cIdx, editor.textContent, cell); });
+          editor.addEventListener('blur', () => {
+            const newVal = editor.innerText.replace(/\r\n/g, '\n').replace(/\n$/, '');
+            if (newVal !== String(cellVal)) saveCell(tableIndex, origIdx, cIdx, newVal, cell);
+          });
         }
         cell.appendChild(editor);
       } else {
         cell.textContent = isSpacer ? '' : formattedVal;
         if (canEdit && origIdx > 0 && !isSpacer && !isSubHeader) {
           cell.contentEditable = 'true';
-          cell.addEventListener('blur', () => { if (cell.textContent !== cellVal) saveCell(tableIndex, origIdx, cIdx, cell.textContent, cell); });
+          cell.addEventListener('blur', () => {
+            const newVal = cell.innerText.replace(/\r\n/g, '\n').replace(/\n$/, '');
+            if (newVal !== String(cellVal)) saveCell(tableIndex, origIdx, cIdx, newVal, cell);
+          });
         }
       }
       tr.appendChild(cell);
@@ -315,7 +341,6 @@ function renderTable(tableId, rows, tableIndex) {
   });
   return activeCol;
 }
-
 function initColumnSnap(scrollId, tableId) {
   const container = document.getElementById(scrollId);
   const table = document.getElementById(tableId);
@@ -361,6 +386,7 @@ function initColumnSnap(scrollId, tableId) {
     });
   }, { passive: true });
 }
+
 function saveCell(tableIndex, rowIndex, colIndex, value, cellElement) {
   const tableEditFlag = tableIndex === 1 ? isEditEnabled1 : isEditEnabled2;
   if (isViewOnlyMode || isForceReadOnly || OFFLINE_SNAPSHOT || !tableEditFlag) return;
@@ -405,7 +431,6 @@ function saveCell(tableIndex, rowIndex, colIndex, value, cellElement) {
 
   fetch(API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'updateCell', secret: editorSecret, tableIndex: tableIndex, rowIndex: rowIndex, colIndex: colIndex, value: value }) }).then(() => onSaved(null)).catch(onError);
 }
-
 function applyData(data, preserveScroll) {
   const prevIdx1 = colSliderState.table1.idx;
   const prevIdx2 = colSliderState.table2.idx;
