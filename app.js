@@ -23,6 +23,7 @@ function renderLastUpdated(stamp) {
   if (dateEl) dateEl.textContent = '';
   if (noteEl) noteEl.textContent = stamp ? 'Друзья, проверьте свои пункты. Изменённые ячейки выделены зелёным цветом.' : '';
 }
+
 function setTableColumnIndex(tableId, targetIdx, instant) {
   const table = document.getElementById(tableId);
   const state = colSliderState[tableId];
@@ -49,6 +50,7 @@ function resetToCurrentWeeks(instant) {
   if (mainActiveCol > 0) setTableColumnIndex('table1', mainActiveCol - 1, instant);
   if (!isVpsArchiveMode && vpsActiveCol > 0) setTableColumnIndex('table2', vpsActiveCol - 1, instant);
 }
+
 function updateVpsNavUI() {
   const state = colSliderState.table2;
   const prevBtn = document.getElementById('vpsPrevWeekBtn');
@@ -59,24 +61,109 @@ function updateVpsNavUI() {
   prevBtn.disabled = state.idx <= 0;
   nextBtn.disabled = state.idx >= state.max;
   const total = state.max + 1;
-  const prefix = isVpsArchiveMode ? 'Архив' : 'Неделя';
-  indicator.textContent = total > 0 ? `${prefix} ${state.idx + 1} из ${total}` : prefix;
+  indicator.textContent = total > 0 ? `Неделя ${state.idx + 1} из ${total}` : 'Неделя';
 }
 
 function stepVpsWeek(delta) {
+  if (isVpsArchiveMode) return;
   const state = colSliderState.table2;
   if (!state) return;
   setTableColumnIndex('table2', state.idx + delta, false);
 }
+function renderVpsArchiveList() {
+  const listEl = document.getElementById('vpsArchiveList');
+  if (!listEl) return;
+  listEl.innerHTML = '';
 
-function getActiveVpsRows() {
-  if (!cachedData) return [];
-  if (isVpsArchiveMode) {
-    return (cachedData.archive2 && cachedData.archive2.length && cachedData.archive2[0].length > 1)
-      ? cachedData.archive2
-      : [['ВПС', 'Архив пуст'], ['Кто', '—'], ['Тема', 'Прошедших недель пока нет.']];
+  const rows = (cachedData && cachedData.archive2) ? cachedData.archive2 : [];
+  if (!rows.length || !rows[0] || rows[0].length <= 1) {
+    const empty = document.createElement('div');
+    empty.className = 'vps-archive-empty';
+    empty.textContent = 'Прошедших недель пока нет.';
+    listEl.appendChild(empty);
+    return;
   }
-  return cachedData.table2 || [];
+
+  const headerRow = rows[0] || [];
+  let whoRowIdx = rows.findIndex((r, i) => i > 0 && /кто/i.test(String(r[0] || '')));
+  if (whoRowIdx === -1 && rows.length > 1) whoRowIdx = 1;
+  let topicRowIdx = rows.findIndex((r, i) => i > 0 && /тема/i.test(String(r[0] || '')));
+  if (topicRowIdx === -1 && rows.length > 2) topicRowIdx = 2;
+
+  const extraRows = rows
+    .map((r, idx) => ({ r, idx }))
+    .filter(({ idx }) => idx > 0 && idx !== whoRowIdx && idx !== topicRowIdx);
+
+  for (let c = headerRow.length - 1; c >= 1; c--) {
+    const dateText = String(headerRow[c] || '').trim().replace(/\s*воскресенье/i, ' (воскресенье)');
+    const whoText = whoRowIdx !== -1 ? String((rows[whoRowIdx] || [])[c] || '').trim() : '';
+    const topicText = topicRowIdx !== -1 ? String((rows[topicRowIdx] || [])[c] || '').trim() : '';
+
+    if (!dateText && !whoText && !topicText) continue;
+
+    const card = document.createElement('div');
+    card.className = 'vps-archive-card';
+
+    const header = document.createElement('div');
+    header.className = 'vps-archive-card-header';
+
+    const dateSpan = document.createElement('span');
+    dateSpan.className = 'vps-archive-date';
+    dateSpan.textContent = dateText || 'Без даты';
+    header.appendChild(dateSpan);
+
+    if (whoText) {
+      const whoSpan = document.createElement('span');
+      whoSpan.className = 'vps-archive-who';
+      whoSpan.textContent = whoText;
+      header.appendChild(whoSpan);
+    }
+
+    card.appendChild(header);
+
+    const topicDiv = document.createElement('div');
+    topicDiv.className = 'vps-archive-topic';
+    if (topicText) {
+      topicDiv.textContent = topicText;
+    } else {
+      topicDiv.classList.add('empty');
+      topicDiv.textContent = 'Тема не указана';
+    }
+    card.appendChild(topicDiv);
+
+    extraRows.forEach(({ r }) => {
+      const label = String(r[0] || '').trim();
+      const val = String(r[c] || '').trim();
+      if (!val) return;
+      const extraDiv = document.createElement('div');
+      extraDiv.className = 'vps-archive-extra';
+      extraDiv.textContent = label ? `${label}: ${val}` : val;
+      card.appendChild(extraDiv);
+    });
+
+    listEl.appendChild(card);
+  }
+
+  listEl.scrollTop = 0;
+}
+
+function syncVpsViewContainers() {
+  const scroll2 = document.getElementById('scroll2');
+  const archiveList = document.getElementById('vpsArchiveList');
+  const navBar = document.getElementById('vpsNavBar');
+
+  if (isVpsArchiveMode) {
+    if (scroll2) scroll2.style.display = 'none';
+    if (navBar) navBar.style.display = 'none';
+    if (archiveList) {
+      archiveList.style.display = 'flex';
+      renderVpsArchiveList();
+    }
+  } else {
+    if (archiveList) archiveList.style.display = 'none';
+    if (scroll2) scroll2.style.display = 'block';
+    if (navBar) navBar.style.display = 'flex';
+  }
 }
 
 function toggleVpsArchive() {
@@ -88,19 +175,16 @@ function toggleVpsArchive() {
     }
   }
   updateEditToggleUI();
-  if (cachedData) {
-    vpsActiveCol = renderTable('table2', getActiveVpsRows(), 2);
-    const total = Math.max(0, (getActiveVpsRows()[0] || []).length - 2);
-    if (isVpsArchiveMode) {
-      setTableColumnIndex('table2', total, true);
-    } else if (vpsActiveCol > 0) {
+  syncVpsViewContainers();
+  if (!isVpsArchiveMode && cachedData) {
+    vpsActiveCol = renderTable('table2', cachedData.table2 || [], 2);
+    if (vpsActiveCol > 0) {
       setTableColumnIndex('table2', vpsActiveCol - 1, true);
     } else {
       setTableColumnIndex('table2', 0, true);
     }
   }
 }
-
 function updateEditToggleUI() {
   const hidden = Boolean(OFFLINE_SNAPSHOT || isForceReadOnly);
   const active1 = !isViewOnlyMode && isEditEnabled1;
@@ -150,6 +234,7 @@ function updateEditToggleUI() {
     }
   });
 }
+
 function applyEditModeState(tableIndex, enabled) {
   if (tableIndex === 1) isEditEnabled1 = enabled;
   else if (tableIndex === 2) isEditEnabled2 = enabled;
@@ -159,9 +244,9 @@ function applyEditModeState(tableIndex, enabled) {
       const idx1 = colSliderState.table1.idx;
       mainActiveCol = renderTable('table1', cachedData.table1, 1);
       setTableColumnIndex('table1', idx1, true);
-    } else if (tableIndex === 2) {
+    } else if (tableIndex === 2 && !isVpsArchiveMode) {
       const idx2 = colSliderState.table2.idx;
-      vpsActiveCol = renderTable('table2', getActiveVpsRows(), 2);
+      vpsActiveCol = renderTable('table2', cachedData.table2 || [], 2);
       setTableColumnIndex('table2', idx2, true);
     }
   }
@@ -182,13 +267,14 @@ function turnOffAllEditModes() {
       mainActiveCol = renderTable('table1', cachedData.table1, 1);
       setTableColumnIndex('table1', idx1, true);
     }
-    if (had2) {
+    if (had2 && !isVpsArchiveMode) {
       const idx2 = colSliderState.table2.idx;
-      vpsActiveCol = renderTable('table2', getActiveVpsRows(), 2);
+      vpsActiveCol = renderTable('table2', cachedData.table2 || [], 2);
       setTableColumnIndex('table2', idx2, true);
     }
   }
 }
+
 function toggleEditMode(tableIndex) {
   if (OFFLINE_SNAPSHOT || isForceReadOnly) return;
   const targetIdx = tableIndex === 2 ? 2 : 1;
@@ -220,21 +306,20 @@ function submitSecretCode() {
     applyEditModeState(targetIdx, true);
   } else if (input) { input.value = ''; input.placeholder = 'Неверный код'; input.focus(); }
 }
-
 function openVpsSheet() {
   const sheet = document.getElementById('vpsSheet');
   if (!sheet || sheet.classList.contains('open')) return;
   sheet.style.transform = '';
   sheet.classList.add('open');
   try { history.pushState({ vpsOpen: true }, ''); } catch (e) {}
+  syncVpsViewContainers();
   requestAnimationFrame(() => {
-    if (isVpsArchiveMode) {
-      const total = Math.max(0, (getActiveVpsRows()[0] || []).length - 2);
-      setTableColumnIndex('table2', total, true);
-    } else if (vpsActiveCol > 0) {
-      setTableColumnIndex('table2', vpsActiveCol - 1, true);
-    } else {
-      updateVpsNavUI();
+    if (!isVpsArchiveMode) {
+      if (vpsActiveCol > 0) {
+        setTableColumnIndex('table2', vpsActiveCol - 1, true);
+      } else {
+        updateVpsNavUI();
+      }
     }
   });
 }
@@ -247,8 +332,9 @@ function closeVpsSheet(fromPopState) {
   if (isVpsArchiveMode) {
     isVpsArchiveMode = false;
     updateEditToggleUI();
+    syncVpsViewContainers();
     if (cachedData) {
-      vpsActiveCol = renderTable('table2', getActiveVpsRows(), 2);
+      vpsActiveCol = renderTable('table2', cachedData.table2 || [], 2);
     }
   }
   turnOffAllEditModes();
@@ -257,20 +343,33 @@ function closeVpsSheet(fromPopState) {
     try { history.back(); } catch (e) {}
   }
 }
+
 function initVpsSwipeAndBack() {
   const sheet = document.getElementById('vpsSheet');
   if (!sheet) return;
-  let startX = 0, startY = 0, currentDeltaY = 0, isDragging = false, lockDirection = '';
+  let startX = 0, startY = 0, currentDeltaY = 0, isDragging = false, lockDirection = '', startedInScrolledArea = false;
+
+  const hasScrolledChild = target => {
+    let el = target;
+    while (el && el !== sheet) {
+      if (el.scrollTop > 0) return true;
+      el = el.parentElement;
+    }
+    return false;
+  };
+
   sheet.addEventListener('touchstart', e => {
     if (!sheet.classList.contains('open')) return;
     startX = e.touches[0].clientX;
     startY = e.touches[0].clientY;
     currentDeltaY = 0;
     lockDirection = '';
+    startedInScrolledArea = hasScrolledChild(e.target);
     isDragging = true;
   }, { passive: true });
+
   sheet.addEventListener('touchmove', e => {
-    if (!isDragging) return;
+    if (!isDragging || startedInScrolledArea) return;
     const dx = e.touches[0].clientX - startX;
     const dy = e.touches[0].clientY - startY;
     if (!lockDirection) {
@@ -286,18 +385,21 @@ function initVpsSwipeAndBack() {
       sheet.style.transform = `translate3d(0, ${dy}px, 0)`;
     }
   }, { passive: true });
+
   const endDrag = () => {
     if (!isDragging) return;
     isDragging = false;
     sheet.style.transition = '';
-    if (lockDirection === 'vertical' && currentDeltaY > 90) {
+    if (!startedInScrolledArea && lockDirection === 'vertical' && currentDeltaY > 90) {
       closeVpsSheet(false);
     } else {
       sheet.style.transform = '';
     }
     currentDeltaY = 0;
     lockDirection = '';
+    startedInScrolledArea = false;
   };
+
   sheet.addEventListener('touchend', endDrag, { passive: true });
   sheet.addEventListener('touchcancel', endDrag, { passive: true });
   window.addEventListener('popstate', () => {
@@ -362,7 +464,7 @@ function renderTable(tableId, rows, tableIndex) {
     row.forEach((cellVal, cIdx) => {
       const cell = document.createElement(visualIdx === 0 ? 'th' : 'td');
       let formattedVal = ((visualIdx === 0 || isSubHeader) && cIdx > 0) ? String(cellVal).replace(/\s*воскресенье/i, '\nвоскресенье') : cellVal;
-      if (tableIndex === 2 && visualIdx === 0 && cIdx === 0) formattedVal = isVpsArchiveMode ? 'Архив' : 'ВПС';
+      if (tableIndex === 2 && visualIdx === 0 && cIdx === 0) formattedVal = 'ВПС';
       if (visualIdx === 0 && cIdx > 0 && String(cellVal).includes(currentWeekLabel)) activeCol = cIdx;
       if (tableIndex === 1 && visualIdx > 0 && cIdx > 0 && !isSpacer && !isSubHeader) {
         const hKey = normalizeHeaderKey(headerRow.at(cIdx)), exp = recentEdits[`${tableIndex}_${origIdx}_${hKey}`];
@@ -397,6 +499,7 @@ function renderTable(tableId, rows, tableIndex) {
   });
   return activeCol;
 }
+
 function initColumnSnap(scrollId, tableId) {
   const container = document.getElementById(scrollId);
   const table = document.getElementById(tableId);
@@ -442,7 +545,6 @@ function initColumnSnap(scrollId, tableId) {
     });
   }, { passive: true });
 }
-
 function saveCell(tableIndex, rowIndex, colIndex, value, cellElement) {
   const tableEditFlag = tableIndex === 1 ? isEditEnabled1 : (isEditEnabled2 && !isVpsArchiveMode);
   if (isViewOnlyMode || isForceReadOnly || OFFLINE_SNAPSHOT || !tableEditFlag) return;
@@ -487,23 +589,22 @@ function saveCell(tableIndex, rowIndex, colIndex, value, cellElement) {
 
   fetch(API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'updateCell', secret: editorSecret, tableIndex: tableIndex, rowIndex: rowIndex, colIndex: colIndex, value: value }) }).then(() => onSaved(null)).catch(onError);
 }
+
 function applyData(data, preserveScroll) {
   const prevIdx1 = colSliderState.table1.idx;
   const prevIdx2 = colSliderState.table2.idx;
   cachedData = data;
   renderLastUpdated(data.lastUpdated || '');
   mainActiveCol = renderTable('table1', data.table1, 1);
-  vpsActiveCol = renderTable('table2', getActiveVpsRows(), 2);
+  vpsActiveCol = renderTable('table2', data.table2 || [], 2);
+  syncVpsViewContainers();
   requestAnimationFrame(() => {
     if (preserveScroll) {
       setTableColumnIndex('table1', prevIdx1, true);
-      setTableColumnIndex('table2', prevIdx2, true);
+      if (!isVpsArchiveMode) setTableColumnIndex('table2', prevIdx2, true);
     } else {
       if (mainActiveCol > 0) setTableColumnIndex('table1', mainActiveCol - 1, true);
-      if (isVpsArchiveMode) {
-        const total = Math.max(0, (getActiveVpsRows()[0] || []).length - 2);
-        setTableColumnIndex('table2', total, true);
-      } else if (vpsActiveCol > 0) {
+      if (!isVpsArchiveMode && vpsActiveCol > 0) {
         setTableColumnIndex('table2', vpsActiveCol - 1, true);
       }
     }
@@ -579,7 +680,8 @@ function loadTables() {
     if (isVpsArchiveMode) {
       isVpsArchiveMode = false;
       updateEditToggleUI();
-      if (cachedData) vpsActiveCol = renderTable('table2', getActiveVpsRows(), 2);
+      syncVpsViewContainers();
+      if (cachedData) vpsActiveCol = renderTable('table2', cachedData.table2 || [], 2);
     }
     turnOffAllEditModes();
     resetToCurrentWeeks(true);
@@ -589,7 +691,8 @@ function loadTables() {
       if (isVpsArchiveMode) {
         isVpsArchiveMode = false;
         updateEditToggleUI();
-        if (cachedData) vpsActiveCol = renderTable('table2', getActiveVpsRows(), 2);
+        syncVpsViewContainers();
+        if (cachedData) vpsActiveCol = renderTable('table2', cachedData.table2 || [], 2);
       }
       turnOffAllEditModes();
       resetToCurrentWeeks(true);
