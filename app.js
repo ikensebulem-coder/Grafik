@@ -6,7 +6,7 @@ const EDITOR_KEY_STORAGE = 'grafik_editor_secret_v2', EXPECTED_SECRET = '8482', 
 let editorSecret = '';
 try { editorSecret = localStorage.getItem(EDITOR_KEY_STORAGE) || ''; } catch (e) {}
 let isViewOnlyMode = (editorSecret !== EXPECTED_SECRET), isForceReadOnly = false;
-let isEditEnabled1 = false, isEditEnabled2 = false, isVpsArchiveMode = false, pendingEditTable = 0;
+let isEditEnabled1 = false, isEditEnabled2 = false, isVpsArchiveMode = false, pendingSecretAction = null;
 let cachedData = null, isSyncing = false, mainActiveCol = -1, vpsActiveCol = -1;
 const colSliderState = { table1: { idx: 0, max: 0 }, table2: { idx: 0, max: 0 } };
 const MONTHS_RU = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
@@ -23,7 +23,6 @@ function renderLastUpdated(stamp) {
   if (dateEl) dateEl.textContent = '';
   if (noteEl) noteEl.textContent = stamp ? 'Друзья, проверьте свои пункты. Изменённые ячейки выделены зелёным цветом.' : '';
 }
-
 function setTableColumnIndex(tableId, targetIdx, instant) {
   const table = document.getElementById(tableId);
   const state = colSliderState[tableId];
@@ -73,6 +72,7 @@ function stepVpsWeek(delta) {
 function renderVpsArchiveList() {
   const listEl = document.getElementById('vpsArchiveList');
   if (!listEl) return;
+  const prevScrollTop = listEl.scrollTop;
   listEl.innerHTML = '';
 
   const rows = (cachedData && cachedData.archive2) ? cachedData.archive2 : [];
@@ -84,6 +84,7 @@ function renderVpsArchiveList() {
     return;
   }
 
+  const canEditArchive = !isViewOnlyMode && !isForceReadOnly && !OFFLINE_SNAPSHOT && isEditEnabled2 && isVpsArchiveMode;
   const headerRow = rows[0] || [];
   let whoRowIdx = rows.findIndex((r, i) => i > 0 && /кто/i.test(String(r[0] || '')));
   if (whoRowIdx === -1 && rows.length > 1) whoRowIdx = 1;
@@ -94,12 +95,34 @@ function renderVpsArchiveList() {
     .map((r, idx) => ({ r, idx }))
     .filter(({ idx }) => idx > 0 && idx !== whoRowIdx && idx !== topicRowIdx);
 
-  for (let c = headerRow.length - 1; c >= 1; c--) {
-    const dateText = String(headerRow[c] || '').trim().replace(/\s*воскресенье/i, ' (воскресенье)');
-    const whoText = whoRowIdx !== -1 ? String((rows[whoRowIdx] || [])[c] || '').trim() : '';
-    const topicText = topicRowIdx !== -1 ? String((rows[topicRowIdx] || [])[c] || '').trim() : '';
+  const attachArchiveEditor = (el, rIdx, cIdx, rawVal, placeholderText) => {
+    if (!canEditArchive) return;
+    el.contentEditable = 'true';
+    el.classList.add('archive-editable');
+    if (placeholderText) el.dataset.placeholder = placeholderText;
+    el.addEventListener('focus', () => {
+      if (el.classList.contains('empty')) {
+        el.classList.remove('empty');
+        el.textContent = '';
+      }
+    });
+    el.addEventListener('blur', () => {
+      const newVal = el.innerText.replace(/\r\n/g, '\n').replace(/\n$/, '').trim();
+      if (newVal !== String(rawVal || '').trim()) {
+        saveArchiveCell(rIdx, cIdx, newVal);
+      } else if (!newVal && placeholderText) {
+        el.classList.add('empty');
+        el.textContent = placeholderText;
+      }
+    });
+  };
 
-    if (!dateText && !whoText && !topicText) continue;
+  for (let c = headerRow.length - 1; c >= 1; c--) {
+    const rawDate = String(headerRow[c] || '').trim();
+    const rawWho = whoRowIdx !== -1 ? String((rows[whoRowIdx] || [])[c] || '').trim() : '';
+    const rawTopic = topicRowIdx !== -1 ? String((rows[topicRowIdx] || [])[c] || '').trim() : '';
+
+    if (!rawDate && !rawWho && !rawTopic && !canEditArchive) continue;
 
     const card = document.createElement('div');
     card.className = 'vps-archive-card';
@@ -109,44 +132,77 @@ function renderVpsArchiveList() {
 
     const dateSpan = document.createElement('span');
     dateSpan.className = 'vps-archive-date';
-    dateSpan.textContent = dateText || 'Без даты';
+    dateSpan.textContent = canEditArchive
+      ? (rawDate || 'Без даты')
+      : (rawDate.replace(/\s*воскресенье/i, ' (воскресенье)') || 'Без даты');
+    attachArchiveEditor(dateSpan, 0, c, rawDate, 'Без даты');
     header.appendChild(dateSpan);
 
-    if (whoText) {
+    if (rawWho || (canEditArchive && whoRowIdx !== -1)) {
       const whoSpan = document.createElement('span');
       whoSpan.className = 'vps-archive-who';
-      whoSpan.textContent = whoText;
+      if (rawWho) {
+        whoSpan.textContent = rawWho;
+      } else {
+        whoSpan.classList.add('empty');
+        whoSpan.textContent = 'Имя не указано';
+      }
+      if (whoRowIdx !== -1) attachArchiveEditor(whoSpan, whoRowIdx, c, rawWho, 'Имя не указано');
       header.appendChild(whoSpan);
     }
 
     card.appendChild(header);
 
-    const topicDiv = document.createElement('div');
-    topicDiv.className = 'vps-archive-topic';
-    if (topicText) {
-      topicDiv.textContent = topicText;
-    } else {
-      topicDiv.classList.add('empty');
-      topicDiv.textContent = 'Тема не указана';
+    if (topicRowIdx !== -1) {
+      const topicDiv = document.createElement('div');
+      topicDiv.className = 'vps-archive-topic';
+      if (rawTopic) {
+        topicDiv.textContent = rawTopic;
+      } else {
+        topicDiv.classList.add('empty');
+        topicDiv.textContent = 'Тема не указана';
+      }
+      attachArchiveEditor(topicDiv, topicRowIdx, c, rawTopic, 'Тема не указана');
+      card.appendChild(topicDiv);
     }
-    card.appendChild(topicDiv);
 
-    extraRows.forEach(({ r }) => {
+    extraRows.forEach(({ r, idx: extraRowIdx }) => {
       const label = String(r[0] || '').trim();
       const val = String(r[c] || '').trim();
-      if (!val) return;
+      if (!val && !canEditArchive) return;
+
       const extraDiv = document.createElement('div');
       extraDiv.className = 'vps-archive-extra';
-      extraDiv.textContent = label ? `${label}: ${val}` : val;
+
+      if (canEditArchive) {
+        if (label) {
+          const lblSpan = document.createElement('span');
+          lblSpan.className = 'vps-archive-extra-label';
+          lblSpan.textContent = `${label}: `;
+          extraDiv.appendChild(lblSpan);
+        }
+        const valSpan = document.createElement('span');
+        valSpan.className = 'vps-archive-extra-val';
+        if (val) {
+          valSpan.textContent = val;
+        } else {
+          valSpan.classList.add('empty');
+          valSpan.textContent = '—';
+        }
+        attachArchiveEditor(valSpan, extraRowIdx, c, val, '—');
+        extraDiv.appendChild(valSpan);
+      } else {
+        extraDiv.textContent = label ? `${label}: ${val}` : val;
+      }
+
       card.appendChild(extraDiv);
     });
 
     listEl.appendChild(card);
   }
 
-  listEl.scrollTop = 0;
+  listEl.scrollTop = prevScrollTop;
 }
-
 function syncVpsViewContainers() {
   const scroll2 = document.getElementById('scroll2');
   const archiveList = document.getElementById('vpsArchiveList');
@@ -166,17 +222,18 @@ function syncVpsViewContainers() {
   }
 }
 
-function toggleVpsArchive() {
-  isVpsArchiveMode = !isVpsArchiveMode;
-  if (isVpsArchiveMode) {
-    isEditEnabled2 = false;
-    if (document.activeElement && typeof document.activeElement.blur === 'function') {
-      document.activeElement.blur();
-    }
+function applyVpsArchiveState(enabled) {
+  isVpsArchiveMode = enabled;
+  isEditEnabled2 = false;
+  if (document.activeElement && typeof document.activeElement.blur === 'function') {
+    document.activeElement.blur();
   }
   updateEditToggleUI();
   syncVpsViewContainers();
-  if (!isVpsArchiveMode && cachedData) {
+  if (isVpsArchiveMode) {
+    const listEl = document.getElementById('vpsArchiveList');
+    if (listEl) listEl.scrollTop = 0;
+  } else if (cachedData) {
     vpsActiveCol = renderTable('table2', cachedData.table2 || [], 2);
     if (vpsActiveCol > 0) {
       setTableColumnIndex('table2', vpsActiveCol - 1, true);
@@ -185,34 +242,54 @@ function toggleVpsArchive() {
     }
   }
 }
+
+function openSecretModal() {
+  const modal = document.getElementById('secretModal');
+  const input = document.getElementById('secretCodeInput');
+  if (modal && input) {
+    input.value = '';
+    input.placeholder = '****';
+    modal.style.display = 'flex';
+    setTimeout(() => input.focus(), 50);
+  }
+}
+
+function toggleVpsArchive() {
+  if (!isVpsArchiveMode && isViewOnlyMode) {
+    pendingSecretAction = { type: 'archive' };
+    openSecretModal();
+    return;
+  }
+  applyVpsArchiveState(!isVpsArchiveMode);
+}
+
 function updateEditToggleUI() {
   const hidden = Boolean(OFFLINE_SNAPSHOT || isForceReadOnly);
   const active1 = !isViewOnlyMode && isEditEnabled1;
-  const active2 = !isViewOnlyMode && isEditEnabled2 && !isVpsArchiveMode;
+  const active2 = !isViewOnlyMode && isEditEnabled2;
 
   const vpsBar = document.getElementById('vpsEditBar');
   if (vpsBar) {
     vpsBar.style.display = 'flex';
-    if (isVpsArchiveMode) vpsBar.classList.add('archive-active');
-    else vpsBar.classList.remove('archive-active');
+    vpsBar.classList.toggle('archive-active', isVpsArchiveMode);
+  }
+
+  const vpsEditLabel = document.getElementById('vpsEditLabel');
+  if (vpsEditLabel) {
+    vpsEditLabel.textContent = isVpsArchiveMode ? 'Редактировать архив' : 'Редактировать таблицу';
   }
 
   const archBtn = document.getElementById('vpsArchiveToggleBtn');
   const archGroup = document.getElementById('vpsArchiveControlGroup');
   if (archBtn && archGroup) {
     archBtn.setAttribute('aria-checked', isVpsArchiveMode ? 'true' : 'false');
-    if (isVpsArchiveMode) {
-      archBtn.classList.add('active');
-      archGroup.classList.add('active');
-    } else {
-      archBtn.classList.remove('active');
-      archGroup.classList.remove('active');
-    }
+    archBtn.classList.toggle('active', isVpsArchiveMode);
+    archGroup.classList.toggle('active', isVpsArchiveMode);
   }
 
   const items = [
     { btn: document.getElementById('editToggleBtn'), group: document.getElementById('editControlGroup'), active: active1, hideItem: hidden },
-    { btn: document.getElementById('vpsEditToggleBtn'), group: document.getElementById('vpsEditControlGroup'), active: active2, hideItem: hidden || isVpsArchiveMode }
+    { btn: document.getElementById('vpsEditToggleBtn'), group: document.getElementById('vpsEditControlGroup'), active: active2, hideItem: hidden }
   ];
 
   items.forEach(({ btn, group, active, hideItem }) => {
@@ -225,13 +302,8 @@ function updateEditToggleUI() {
     if (group) group.style.display = 'inline-flex';
     btn.style.display = 'inline-flex';
     btn.setAttribute('aria-checked', active ? 'true' : 'false');
-    if (active) {
-      btn.classList.add('active');
-      if (group) group.classList.add('active');
-    } else {
-      btn.classList.remove('active');
-      if (group) group.classList.remove('active');
-    }
+    btn.classList.toggle('active', active);
+    if (group) group.classList.toggle('active', active);
   });
 }
 
@@ -244,10 +316,14 @@ function applyEditModeState(tableIndex, enabled) {
       const idx1 = colSliderState.table1.idx;
       mainActiveCol = renderTable('table1', cachedData.table1, 1);
       setTableColumnIndex('table1', idx1, true);
-    } else if (tableIndex === 2 && !isVpsArchiveMode) {
-      const idx2 = colSliderState.table2.idx;
-      vpsActiveCol = renderTable('table2', cachedData.table2 || [], 2);
-      setTableColumnIndex('table2', idx2, true);
+    } else if (tableIndex === 2) {
+      if (isVpsArchiveMode) {
+        renderVpsArchiveList();
+      } else {
+        const idx2 = colSliderState.table2.idx;
+        vpsActiveCol = renderTable('table2', cachedData.table2 || [], 2);
+        setTableColumnIndex('table2', idx2, true);
+      }
     }
   }
 }
@@ -267,10 +343,14 @@ function turnOffAllEditModes() {
       mainActiveCol = renderTable('table1', cachedData.table1, 1);
       setTableColumnIndex('table1', idx1, true);
     }
-    if (had2 && !isVpsArchiveMode) {
-      const idx2 = colSliderState.table2.idx;
-      vpsActiveCol = renderTable('table2', cachedData.table2 || [], 2);
-      setTableColumnIndex('table2', idx2, true);
+    if (had2) {
+      if (isVpsArchiveMode) {
+        renderVpsArchiveList();
+      } else {
+        const idx2 = colSliderState.table2.idx;
+        vpsActiveCol = renderTable('table2', cachedData.table2 || [], 2);
+        setTableColumnIndex('table2', idx2, true);
+      }
     }
   }
 }
@@ -278,11 +358,9 @@ function turnOffAllEditModes() {
 function toggleEditMode(tableIndex) {
   if (OFFLINE_SNAPSHOT || isForceReadOnly) return;
   const targetIdx = tableIndex === 2 ? 2 : 1;
-  if (targetIdx === 2 && isVpsArchiveMode) return;
   if (isViewOnlyMode) {
-    pendingEditTable = targetIdx;
-    const modal = document.getElementById('secretModal'), input = document.getElementById('secretCodeInput');
-    if (modal && input) { input.value = ''; input.placeholder = '****'; modal.style.display = 'flex'; setTimeout(() => input.focus(), 50); }
+    pendingSecretAction = { type: 'edit', table: targetIdx };
+    openSecretModal();
     return;
   }
   const currentVal = targetIdx === 1 ? isEditEnabled1 : isEditEnabled2;
@@ -290,21 +368,30 @@ function toggleEditMode(tableIndex) {
 }
 
 function closeSecretModal() {
-  pendingEditTable = 0;
+  pendingSecretAction = null;
   const modal = document.getElementById('secretModal');
   if (modal) modal.style.display = 'none';
 }
 
 function submitSecretCode() {
-  const input = document.getElementById('secretCodeInput'), code = input ? String(input.value || '').trim() : '';
+  const input = document.getElementById('secretCodeInput');
+  const code = input ? String(input.value || '').trim() : '';
   if (code === EXPECTED_SECRET) {
-    const targetIdx = pendingEditTable || 1;
+    const action = pendingSecretAction || { type: 'edit', table: 1 };
     editorSecret = code;
     try { localStorage.setItem(EDITOR_KEY_STORAGE, editorSecret); } catch (e) {}
     isViewOnlyMode = false;
     closeSecretModal();
-    applyEditModeState(targetIdx, true);
-  } else if (input) { input.value = ''; input.placeholder = 'Неверный код'; input.focus(); }
+    if (action.type === 'archive') {
+      applyVpsArchiveState(true);
+    } else {
+      applyEditModeState(action.table || 1, true);
+    }
+  } else if (input) {
+    input.value = '';
+    input.placeholder = 'Неверный код';
+    input.focus();
+  }
 }
 function openVpsSheet() {
   const sheet = document.getElementById('vpsSheet');
@@ -425,6 +512,7 @@ function renderTable(tableId, rows, tableIndex) {
   const tableEditFlag = tableIndex === 1 ? isEditEnabled1 : (isEditEnabled2 && !isVpsArchiveMode);
   const canEdit = !isViewOnlyMode && !isForceReadOnly && !OFFLINE_SNAPSHOT && tableEditFlag;
   const headerRow = rows.at(0) || [], nowMs = Date.now(), mappedRows = rows.map((row, idx) => ({ row, origIdx: idx }));
+
   const swapRaspAndZakl = (startIdx, endIdx) => {
     let raspIdx = -1;
     let zaklIdx = -1;
@@ -461,6 +549,7 @@ function renderTable(tableId, rows, tableIndex) {
     if (isSubHeader) tr.classList.add('sub-header-row');
     const isTask3to7 = /^(?:№\s*)?[3-7](?:\D|$)/.test(rowLabel) || (origIdx >= 4 && origIdx <= 8);
     if (tableIndex === 1 && origIdx > 0 && origIdx < 15 && isTask3to7) tr.classList.add('beige-row');
+
     row.forEach((cellVal, cIdx) => {
       const cell = document.createElement(visualIdx === 0 ? 'th' : 'td');
       let formattedVal = ((visualIdx === 0 || isSubHeader) && cIdx > 0) ? String(cellVal).replace(/\s*воскресенье/i, '\nвоскресенье') : cellVal;
@@ -545,6 +634,59 @@ function initColumnSnap(scrollId, tableId) {
     });
   }, { passive: true });
 }
+function saveArchiveCell(rowIndex, colIndex, value) {
+  if (isViewOnlyMode || isForceReadOnly || OFFLINE_SNAPSHOT || !isEditEnabled2 || !isVpsArchiveMode) return;
+  const status = document.getElementById('syncStatus');
+  if (status) status.textContent = 'Сохранение...';
+  const localStamp = formatClientStamp();
+
+  if (cachedData && cachedData.archive2 && cachedData.archive2.at(rowIndex)) {
+    cachedData.archive2.at(rowIndex).splice(colIndex, 1, value);
+    cachedData.lastUpdated = localStamp;
+    renderLastUpdated(localStamp);
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(cachedData)); } catch (e) {}
+    renderVpsArchiveList();
+  }
+
+  const onSaved = () => {
+    if (!status) return;
+    status.style.color = '#1a73e8';
+    status.textContent = 'Сохранено';
+    setTimeout(() => {
+      if (status.textContent === 'Сохранено') {
+        if (navigator.onLine) {
+          status.style.color = '#1a73e8';
+          status.textContent = 'В сети';
+        } else {
+          status.style.color = '#d93025';
+          status.textContent = 'Нет сети\nГрафик не обновляется';
+        }
+      }
+    }, 1500);
+  };
+
+  const onError = () => {
+    if (!status) return;
+    status.style.color = '#d93025';
+    status.textContent = 'Нет сети\nГрафик не обновляется';
+  };
+
+  fetch(API_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({
+      action: 'updateCell',
+      secret: editorSecret,
+      tableIndex: 3,
+      isArchive: true,
+      rowIndex: rowIndex,
+      colIndex: colIndex,
+      value: value
+    })
+  }).then(onSaved).catch(onError);
+}
+
 function saveCell(tableIndex, rowIndex, colIndex, value, cellElement) {
   const tableEditFlag = tableIndex === 1 ? isEditEnabled1 : (isEditEnabled2 && !isVpsArchiveMode);
   if (isViewOnlyMode || isForceReadOnly || OFFLINE_SNAPSHOT || !tableEditFlag) return;
@@ -587,9 +729,13 @@ function saveCell(tableIndex, rowIndex, colIndex, value, cellElement) {
     status.textContent = 'Нет сети\nГрафик не обновляется';
   };
 
-  fetch(API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'updateCell', secret: editorSecret, tableIndex: tableIndex, rowIndex: rowIndex, colIndex: colIndex, value: value }) }).then(() => onSaved(null)).catch(onError);
+  fetch(API_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: 'updateCell', secret: editorSecret, tableIndex: tableIndex, rowIndex: rowIndex, colIndex: colIndex, value: value })
+  }).then(() => onSaved(null)).catch(onError);
 }
-
 function applyData(data, preserveScroll) {
   const prevIdx1 = colSliderState.table1.idx;
   const prevIdx2 = colSliderState.table2.idx;
