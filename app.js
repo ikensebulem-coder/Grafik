@@ -696,10 +696,16 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    if (isApkApp && navigator.onLine && 'caches' in window) {
-      caches.keys().then(keys => {
-        keys.filter(key => key !== 'grafik-dual-offline-v70').forEach(key => caches.delete(key));
+    if (isApkApp) {
+      navigator.serviceWorker.getRegistrations().then(regs => {
+        regs.forEach(r => r.unregister());
       }).catch(() => {});
+      if ('caches' in window) {
+        caches.keys().then(keys => {
+          keys.forEach(key => caches.delete(key));
+        }).catch(() => {});
+      }
+      return;
     }
 
     let refreshing = false;
@@ -727,3 +733,4 @@ if ('serviceWorker' in navigator) {
     }).catch(() => {});
   });
 }
+
