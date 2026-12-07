@@ -54,13 +54,10 @@ function updateVpsNavUI() {
   const state = colSliderState.table2;
   const prevBtn = document.getElementById('vpsPrevWeekBtn');
   const nextBtn = document.getElementById('vpsNextWeekBtn');
-  const indicator = document.getElementById('vpsWeekIndicator');
-  if (!state || !prevBtn || !nextBtn || !indicator) return;
+  if (!state || !prevBtn || !nextBtn) return;
 
   prevBtn.disabled = state.idx <= 0;
   nextBtn.disabled = state.idx >= state.max;
-  const total = state.max + 1;
-  indicator.textContent = total > 0 ? `Неделя ${state.idx + 1} из ${total}` : 'Неделя';
 }
 
 function stepVpsWeek(delta) {
@@ -84,7 +81,6 @@ function renderVpsArchiveList() {
     return;
   }
 
-  const canEditArchive = !isViewOnlyMode && !isForceReadOnly && !OFFLINE_SNAPSHOT && isEditEnabled2 && isVpsArchiveMode;
   const headerRow = rows[0] || [];
   let whoRowIdx = rows.findIndex((r, i) => i > 0 && /кто/i.test(String(r[0] || '')));
   if (whoRowIdx === -1 && rows.length > 1) whoRowIdx = 1;
@@ -95,34 +91,12 @@ function renderVpsArchiveList() {
     .map((r, idx) => ({ r, idx }))
     .filter(({ idx }) => idx > 0 && idx !== whoRowIdx && idx !== topicRowIdx);
 
-  const attachArchiveEditor = (el, rIdx, cIdx, rawVal, placeholderText) => {
-    if (!canEditArchive) return;
-    el.contentEditable = 'true';
-    el.classList.add('archive-editable');
-    if (placeholderText) el.dataset.placeholder = placeholderText;
-    el.addEventListener('focus', () => {
-      if (el.classList.contains('empty')) {
-        el.classList.remove('empty');
-        el.textContent = '';
-      }
-    });
-    el.addEventListener('blur', () => {
-      const newVal = el.innerText.replace(/\r\n/g, '\n').replace(/\n$/, '').trim();
-      if (newVal !== String(rawVal || '').trim()) {
-        saveArchiveCell(rIdx, cIdx, newVal);
-      } else if (!newVal && placeholderText) {
-        el.classList.add('empty');
-        el.textContent = placeholderText;
-      }
-    });
-  };
-
   for (let c = headerRow.length - 1; c >= 1; c--) {
     const rawDate = String(headerRow[c] || '').trim();
     const rawWho = whoRowIdx !== -1 ? String((rows[whoRowIdx] || [])[c] || '').trim() : '';
     const rawTopic = topicRowIdx !== -1 ? String((rows[topicRowIdx] || [])[c] || '').trim() : '';
 
-    if (!rawDate && !rawWho && !rawTopic && !canEditArchive) continue;
+    if (!rawDate && !rawWho && !rawTopic) continue;
 
     const card = document.createElement('div');
     card.className = 'vps-archive-card';
@@ -132,22 +106,13 @@ function renderVpsArchiveList() {
 
     const dateSpan = document.createElement('span');
     dateSpan.className = 'vps-archive-date';
-    dateSpan.textContent = canEditArchive
-      ? (rawDate || 'Без даты')
-      : (rawDate.replace(/\s*воскресенье/i, ' (воскресенье)') || 'Без даты');
-    attachArchiveEditor(dateSpan, 0, c, rawDate, 'Без даты');
+    dateSpan.textContent = rawDate.replace(/\s*воскресенье/i, ' (воскресенье)') || 'Без даты';
     header.appendChild(dateSpan);
 
-    if (rawWho || (canEditArchive && whoRowIdx !== -1)) {
+    if (rawWho) {
       const whoSpan = document.createElement('span');
       whoSpan.className = 'vps-archive-who';
-      if (rawWho) {
-        whoSpan.textContent = rawWho;
-      } else {
-        whoSpan.classList.add('empty');
-        whoSpan.textContent = 'Имя не указано';
-      }
-      if (whoRowIdx !== -1) attachArchiveEditor(whoSpan, whoRowIdx, c, rawWho, 'Имя не указано');
+      whoSpan.textContent = rawWho;
       header.appendChild(whoSpan);
     }
 
@@ -162,39 +127,17 @@ function renderVpsArchiveList() {
         topicDiv.classList.add('empty');
         topicDiv.textContent = 'Тема не указана';
       }
-      attachArchiveEditor(topicDiv, topicRowIdx, c, rawTopic, 'Тема не указана');
       card.appendChild(topicDiv);
     }
 
-    extraRows.forEach(({ r, idx: extraRowIdx }) => {
+    extraRows.forEach(({ r }) => {
       const label = String(r[0] || '').trim();
       const val = String(r[c] || '').trim();
-      if (!val && !canEditArchive) return;
+      if (!val) return;
 
       const extraDiv = document.createElement('div');
       extraDiv.className = 'vps-archive-extra';
-
-      if (canEditArchive) {
-        if (label) {
-          const lblSpan = document.createElement('span');
-          lblSpan.className = 'vps-archive-extra-label';
-          lblSpan.textContent = `${label}: `;
-          extraDiv.appendChild(lblSpan);
-        }
-        const valSpan = document.createElement('span');
-        valSpan.className = 'vps-archive-extra-val';
-        if (val) {
-          valSpan.textContent = val;
-        } else {
-          valSpan.classList.add('empty');
-          valSpan.textContent = '—';
-        }
-        attachArchiveEditor(valSpan, extraRowIdx, c, val, '—');
-        extraDiv.appendChild(valSpan);
-      } else {
-        extraDiv.textContent = label ? `${label}: ${val}` : val;
-      }
-
+      extraDiv.textContent = label ? `${label}: ${val}` : val;
       card.appendChild(extraDiv);
     });
 
@@ -255,11 +198,6 @@ function openSecretModal() {
 }
 
 function toggleVpsArchive() {
-  if (!isVpsArchiveMode && isViewOnlyMode) {
-    pendingSecretAction = { type: 'archive' };
-    openSecretModal();
-    return;
-  }
   applyVpsArchiveState(!isVpsArchiveMode);
 }
 
@@ -276,7 +214,7 @@ function updateEditToggleUI() {
 
   const vpsEditLabel = document.getElementById('vpsEditLabel');
   if (vpsEditLabel) {
-    vpsEditLabel.textContent = isVpsArchiveMode ? 'Редактировать архив' : 'Редактировать таблицу';
+    vpsEditLabel.textContent = 'Редактировать таблицу';
   }
 
   const archBtn = document.getElementById('vpsArchiveToggleBtn');
@@ -289,7 +227,7 @@ function updateEditToggleUI() {
 
   const items = [
     { btn: document.getElementById('editToggleBtn'), group: document.getElementById('editControlGroup'), active: active1, hideItem: hidden },
-    { btn: document.getElementById('vpsEditToggleBtn'), group: document.getElementById('vpsEditControlGroup'), active: active2, hideItem: hidden }
+    { btn: document.getElementById('vpsEditToggleBtn'), group: document.getElementById('vpsEditControlGroup'), active: active2, hideItem: hidden || isVpsArchiveMode }
   ];
 
   items.forEach(({ btn, group, active, hideItem }) => {
@@ -358,6 +296,7 @@ function turnOffAllEditModes() {
 function toggleEditMode(tableIndex) {
   if (OFFLINE_SNAPSHOT || isForceReadOnly) return;
   const targetIdx = tableIndex === 2 ? 2 : 1;
+  if (targetIdx === 2 && isVpsArchiveMode) return;
   if (isViewOnlyMode) {
     pendingSecretAction = { type: 'edit', table: targetIdx };
     openSecretModal();
@@ -382,11 +321,7 @@ function submitSecretCode() {
     try { localStorage.setItem(EDITOR_KEY_STORAGE, editorSecret); } catch (e) {}
     isViewOnlyMode = false;
     closeSecretModal();
-    if (action.type === 'archive') {
-      applyVpsArchiveState(true);
-    } else {
-      applyEditModeState(action.table || 1, true);
-    }
+    applyEditModeState(action.table || 1, true);
   } else if (input) {
     input.value = '';
     input.placeholder = 'Неверный код';
@@ -634,59 +569,6 @@ function initColumnSnap(scrollId, tableId) {
     });
   }, { passive: true });
 }
-function saveArchiveCell(rowIndex, colIndex, value) {
-  if (isViewOnlyMode || isForceReadOnly || OFFLINE_SNAPSHOT || !isEditEnabled2 || !isVpsArchiveMode) return;
-  const status = document.getElementById('syncStatus');
-  if (status) status.textContent = 'Сохранение...';
-  const localStamp = formatClientStamp();
-
-  if (cachedData && cachedData.archive2 && cachedData.archive2.at(rowIndex)) {
-    cachedData.archive2.at(rowIndex).splice(colIndex, 1, value);
-    cachedData.lastUpdated = localStamp;
-    renderLastUpdated(localStamp);
-    try { localStorage.setItem(CACHE_KEY, JSON.stringify(cachedData)); } catch (e) {}
-    renderVpsArchiveList();
-  }
-
-  const onSaved = () => {
-    if (!status) return;
-    status.style.color = '#1a73e8';
-    status.textContent = 'Сохранено';
-    setTimeout(() => {
-      if (status.textContent === 'Сохранено') {
-        if (navigator.onLine) {
-          status.style.color = '#1a73e8';
-          status.textContent = 'В сети';
-        } else {
-          status.style.color = '#d93025';
-          status.textContent = 'Нет сети\nГрафик не обновляется';
-        }
-      }
-    }, 1500);
-  };
-
-  const onError = () => {
-    if (!status) return;
-    status.style.color = '#d93025';
-    status.textContent = 'Нет сети\nГрафик не обновляется';
-  };
-
-  fetch(API_URL, {
-    method: 'POST',
-    mode: 'no-cors',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({
-      action: 'updateCell',
-      secret: editorSecret,
-      tableIndex: 3,
-      isArchive: true,
-      rowIndex: rowIndex,
-      colIndex: colIndex,
-      value: value
-    })
-  }).then(onSaved).catch(onError);
-}
-
 function saveCell(tableIndex, rowIndex, colIndex, value, cellElement) {
   const tableEditFlag = tableIndex === 1 ? isEditEnabled1 : (isEditEnabled2 && !isVpsArchiveMode);
   if (isViewOnlyMode || isForceReadOnly || OFFLINE_SNAPSHOT || !tableEditFlag) return;
@@ -736,6 +618,7 @@ function saveCell(tableIndex, rowIndex, colIndex, value, cellElement) {
     body: JSON.stringify({ action: 'updateCell', secret: editorSecret, tableIndex: tableIndex, rowIndex: rowIndex, colIndex: colIndex, value: value })
   }).then(() => onSaved(null)).catch(onError);
 }
+
 function applyData(data, preserveScroll) {
   const prevIdx1 = colSliderState.table1.idx;
   const prevIdx2 = colSliderState.table2.idx;
@@ -781,7 +664,6 @@ function downloadOfflineFile() {
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
-
 function syncWithServer(hasLocalCache, preserveScroll) {
   if (isSyncing || OFFLINE_SNAPSHOT) return;
   if (!navigator.onLine) {
