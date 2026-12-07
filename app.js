@@ -696,6 +696,12 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
+    if (isApkApp && navigator.onLine && 'caches' in window) {
+      caches.keys().then(keys => {
+        keys.filter(key => key !== 'grafik-dual-offline-v70').forEach(key => caches.delete(key));
+      }).catch(() => {});
+    }
+
     let refreshing = false;
     const reloadOnce = () => {
       if (!refreshing) {
