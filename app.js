@@ -23,6 +23,7 @@ function renderLastUpdated(stamp) {
   if (dateEl) dateEl.textContent = '';
   if (noteEl) noteEl.textContent = stamp ? 'Друзья, проверьте свои пункты. Изменённые ячейки выделены зелёным цветом.' : '';
 }
+
 function setTableColumnIndex(tableId, targetIdx, instant) {
   const table = document.getElementById(tableId);
   const state = colSliderState[tableId];
@@ -91,7 +92,7 @@ function renderVpsArchiveList() {
     .map((r, idx) => ({ r, idx }))
     .filter(({ idx }) => idx > 0 && idx !== whoRowIdx && idx !== topicRowIdx);
 
-  for (let c = headerRow.length - 1; c >= 1; c--) {
+  for (let c = 1; c < headerRow.length; c++) {
     const rawDate = String(headerRow[c] || '').trim();
     const rawWho = whoRowIdx !== -1 ? String((rows[whoRowIdx] || [])[c] || '').trim() : '';
     const rawTopic = topicRowIdx !== -1 ? String((rows[topicRowIdx] || [])[c] || '').trim() : '';
@@ -175,7 +176,7 @@ function applyVpsArchiveState(enabled) {
   syncVpsViewContainers();
   if (isVpsArchiveMode) {
     const listEl = document.getElementById('vpsArchiveList');
-    if (listEl) listEl.scrollTop = 0;
+    if (listEl) listEl.scrollTop = listEl.scrollHeight;
   } else if (cachedData) {
     vpsActiveCol = renderTable('table2', cachedData.table2 || [], 2);
     if (vpsActiveCol > 0) {
@@ -369,61 +370,6 @@ function closeVpsSheet(fromPopState) {
 function initVpsSwipeAndBack() {
   const sheet = document.getElementById('vpsSheet');
   if (!sheet) return;
-  let startX = 0, startY = 0, currentDeltaY = 0, isDragging = false, lockDirection = '', startedInScrolledArea = false;
-
-  const hasScrolledChild = target => {
-    let el = target;
-    while (el && el !== sheet) {
-      if (el.scrollTop > 0) return true;
-      el = el.parentElement;
-    }
-    return false;
-  };
-
-  sheet.addEventListener('touchstart', e => {
-    if (!sheet.classList.contains('open')) return;
-    startX = e.touches[0].clientX;
-    startY = e.touches[0].clientY;
-    currentDeltaY = 0;
-    lockDirection = '';
-    startedInScrolledArea = hasScrolledChild(e.target);
-    isDragging = true;
-  }, { passive: true });
-
-  sheet.addEventListener('touchmove', e => {
-    if (!isDragging || startedInScrolledArea) return;
-    const dx = e.touches[0].clientX - startX;
-    const dy = e.touches[0].clientY - startY;
-    if (!lockDirection) {
-      if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
-        lockDirection = Math.abs(dy) > Math.abs(dx) ? 'vertical' : 'horizontal';
-        if (lockDirection === 'vertical' && sheet.scrollTop <= 0 && dy > 0) {
-          sheet.style.transition = 'none';
-        }
-      }
-    }
-    if (lockDirection === 'vertical' && sheet.scrollTop <= 0 && dy > 0) {
-      currentDeltaY = dy;
-      sheet.style.transform = `translate3d(0, ${dy}px, 0)`;
-    }
-  }, { passive: true });
-
-  const endDrag = () => {
-    if (!isDragging) return;
-    isDragging = false;
-    sheet.style.transition = '';
-    if (!startedInScrolledArea && lockDirection === 'vertical' && currentDeltaY > 90) {
-      closeVpsSheet(false);
-    } else {
-      sheet.style.transform = '';
-    }
-    currentDeltaY = 0;
-    lockDirection = '';
-    startedInScrolledArea = false;
-  };
-
-  sheet.addEventListener('touchend', endDrag, { passive: true });
-  sheet.addEventListener('touchcancel', endDrag, { passive: true });
   window.addEventListener('popstate', () => {
     if (sheet.classList.contains('open')) {
       closeVpsSheet(true);
