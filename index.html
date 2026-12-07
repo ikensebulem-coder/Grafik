@@ -232,7 +232,22 @@
   <div class="vps-pill-bar">
     <button type="button" class="vps-pill-btn" onclick="openVpsSheet()">▲ График ВПС</button>
   </div>
-    <script src="app.js?v=50"></script>
+      <script>
+    (function () {
+      var s = document.createElement('script');
+      var base = 'app.js?v=49';
+      s.src = navigator.onLine ? (base + '&t=' + Date.now()) : base;
+      s.onerror = function () {
+        var fallback = document.createElement('script');
+        fallback.src = base;
+        document.body.appendChild(fallback);
+      };
+      document.body.appendChild(s);
+    })();
+  </script>
+</body>
+</html>
+
 </body>
 </html>
 
