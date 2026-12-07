@@ -2,9 +2,8 @@ const CACHE_NAME = 'grafik-dual-offline-v70';
 const ASSETS = [
   './',
   './index.html',
-  './app.js?v=50'
+  './app.js?v=49'
 ];
-
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -36,8 +35,9 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  const req = new Request(event.request, { cache: 'reload' });
   event.respondWith(
-    fetch(event.request, { cache: 'no-store' })
+    fetch(req)
       .then(response => {
         if (response && response.status === 200 && event.request.method === 'GET') {
           const copy = response.clone();
