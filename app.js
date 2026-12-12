@@ -116,7 +116,8 @@ function renderVpsArchiveList() {
   if (whoRowIdx === -1 && rows.length > 1) whoRowIdx = 1;
   let topicRowIdx = rows.findIndex((r, i) => i > 0 && /тема/i.test(String(r[0] || '')));
   if (topicRowIdx === -1 && rows.length > 2) topicRowIdx = 2;
-  const descRowIdx = rows.length > 3 ? 3 : -1;
+    const descRowIdx = 3;
+
 
   for (let c = 1; c < headerRow.length; c++) {
     const rawDate = String(headerRow[c] || '').trim();
@@ -618,18 +619,18 @@ function renderTable(tableId, rows, tableIndex) {
         const hKey = normalizeHeaderKey(headerRow.at(cIdx)), exp = recentEdits[`${tableIndex}_${origIdx}_${hKey}`];
         if (exp && exp > nowMs) cell.classList.add('edited-cell');
       }
-      if (isLongBodyRow && cIdx > 0) {
+            if (isLongBodyRow && cIdx > 0) {
         cell.classList.add('tema-cell');
-        const editor = document.createElement('div');
-        editor.className = 'tema-editor';
-        editor.textContent = cellVal;
-        if (canEdit) {
-          editor.contentEditable = 'true';
-          editor.addEventListener('blur', () => {
-            const newVal = editor.innerText.replace(/\r\n/g, '\n').replace(/\n$/, '');
-            if (newVal !== String(cellVal)) saveCell(tableIndex, origIdx, cIdx, newVal, cell, false);
-          });
-        }
+      }
+      cell.textContent = isSpacer ? '' : formattedVal;
+      if (canEdit && origIdx > 0 && !isSpacer && !isSubHeader) {
+        cell.contentEditable = 'true';
+        cell.addEventListener('blur', () => {
+          const newVal = cell.innerText.replace(/\r\n/g, '\n').replace(/\n$/, '');
+          if (newVal !== String(cellVal)) saveCell(tableIndex, origIdx, cIdx, newVal, cell, false);
+        });
+      }
+
         cell.appendChild(editor);
       } else {
         cell.textContent = isSpacer ? '' : formattedVal;
