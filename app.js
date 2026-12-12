@@ -631,17 +631,7 @@ function renderTable(tableId, rows, tableIndex) {
         });
       }
 
-        cell.appendChild(editor);
-      } else {
-        cell.textContent = isSpacer ? '' : formattedVal;
-        if (canEdit && origIdx > 0 && !isSpacer && !isSubHeader) {
-          cell.contentEditable = 'true';
-          cell.addEventListener('blur', () => {
-            const newVal = cell.innerText.replace(/\r\n/g, '\n').replace(/\n$/, '');
-            if (newVal !== String(cellVal)) saveCell(tableIndex, origIdx, cIdx, newVal, cell, false);
-          });
-        }
-      }
+        
       tr.appendChild(cell);
     });
     table.appendChild(tr);
