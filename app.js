@@ -2,7 +2,7 @@ const API_HOST = ['script', 'google', 'com'].join('.');
 const API_URL = 'https://' + API_HOST + '/macros/s/AKfycbx6nli0VU42FJwE72gfOK4M_Lg0Vd1qftDqaX5WLBa6oUuyEqltuZJYePjubzUAG3XnDg/exec';
 
 const isApkApp = /wv\)|Median|GoNative|WebIntoApp/i.test(navigator.userAgent) || window.location.protocol === 'file:';
-const EDITOR_KEY_STORAGE = 'grafik_editor_secret_v2', EXPECTED_SECRET = '8482', CACHE_KEY = 'gas_dual_tables_cache_v97', OFFLINE_SNAPSHOT = null;
+const EDITOR_KEY_STORAGE = 'grafik_editor_secret_v2', EXPECTED_SECRET = '8482', CACHE_KEY = 'gas_dual_tables_cache_v98', OFFLINE_SNAPSHOT = null;
 let editorSecret = '';
 try { editorSecret = localStorage.getItem(EDITOR_KEY_STORAGE) || ''; } catch (e) {}
 let isViewOnlyMode = (editorSecret !== EXPECTED_SECRET), isForceReadOnly = false;
@@ -116,8 +116,7 @@ function renderVpsArchiveList() {
   if (whoRowIdx === -1 && rows.length > 1) whoRowIdx = 1;
   let topicRowIdx = rows.findIndex((r, i) => i > 0 && /тема/i.test(String(r[0] || '')));
   if (topicRowIdx === -1 && rows.length > 2) topicRowIdx = 2;
-    const descRowIdx = 3;
-
+  const descRowIdx = 3;
 
   for (let c = 1; c < headerRow.length; c++) {
     const rawDate = String(headerRow[c] || '').trim();
@@ -240,7 +239,6 @@ function renderVpsArchiveList() {
 
   listEl.scrollTop = prevScrollTop;
 }
-
 function updateVpsTabsUI() {
   const weekBtn = document.getElementById('vpsTabWeekBtn');
   const sunBtn = document.getElementById('vpsTabSunBtn');
@@ -329,6 +327,7 @@ function applyVpsArchiveState(enabled) {
     }
   }
 }
+
 function openSecretModal() {
   const modal = document.getElementById('secretModal');
   const input = document.getElementById('secretCodeInput');
@@ -387,7 +386,6 @@ function updateEditToggleUI() {
     if (group) group.classList.toggle('active', active);
   });
 }
-
 function applyEditModeState(tableIndex, enabled) {
   if (tableIndex === 1) isEditEnabled1 = enabled;
   else if (tableIndex === 2) isEditEnabled2 = enabled;
@@ -556,12 +554,42 @@ function getCurrentWeekLabel(tableIndex) {
   if (tableIndex === 2) targetDate.setDate(targetDate.getDate() + 6);
   return `${targetDate.getDate()} ${MONTHS_RU.at(targetDate.getMonth())}`;
 }
-
 function renderTable(tableId, rows, tableIndex) {
   const table = document.getElementById(tableId);
   if (!table) return -1;
   table.innerHTML = '';
   if (!rows || !rows.length) return -1;
+
+  let normalizedRows = rows.map(r => r.slice());
+  if (tableIndex === 2 || tableIndex === 3) {
+    const header = normalizedRows[0] || ['Дата'];
+    let lastValidCol = 0;
+    for (let c = 1; c < header.length; c++) {
+      if (String(header[c] || '').trim() !== '') {
+        lastValidCol = c;
+      }
+    }
+    const colCount = Math.max(lastValidCol + 1, 2);
+    const defaultLabels = ['Дата', 'Кто', 'Тема', ''];
+    while (normalizedRows.length < 4) {
+      const newRow = new Array(colCount).fill('');
+      newRow[0] = defaultLabels[normalizedRows.length] || '';
+      normalizedRows.push(newRow);
+    }
+    normalizedRows = normalizedRows.slice(0, 4);
+    normalizedRows[0][0] = 'Дата';
+    normalizedRows[1][0] = 'Кто';
+    normalizedRows[2][0] = 'Тема';
+    normalizedRows[3][0] = '';
+    for (let r = 0; r < 4; r++) {
+      normalizedRows[r] = normalizedRows[r].slice(0, colCount);
+      while (normalizedRows[r].length < colCount) {
+        normalizedRows[r].push('');
+      }
+    }
+  }
+  rows = normalizedRows;
+
   const currentWeekLabel = getCurrentWeekLabel(tableIndex);
   let activeCol = -1;
   const recentEdits = (cachedData && cachedData.recentEdits) ? cachedData.recentEdits : {};
@@ -605,7 +633,6 @@ function renderTable(tableId, rows, tableIndex) {
     const rowLabel = String(row.at(0) || '').trim();
     const isLongBodyRow = (isVpsTable && origIdx === 3);
     if (isSpacer) tr.classList.add('spacer-row');
-
     if (isSubHeader) tr.classList.add('sub-header-row');
     const isTask3to7 = /^(?:№\s*)?[3-7](?:\D|$)/.test(rowLabel) || (origIdx >= 4 && origIdx <= 8);
     if (tableIndex === 1 && origIdx > 0 && origIdx < 15 && isTask3to7) tr.classList.add('beige-row');
@@ -619,7 +646,7 @@ function renderTable(tableId, rows, tableIndex) {
         const hKey = normalizeHeaderKey(headerRow.at(cIdx)), exp = recentEdits[`${tableIndex}_${origIdx}_${hKey}`];
         if (exp && exp > nowMs) cell.classList.add('edited-cell');
       }
-            if (isLongBodyRow && cIdx > 0) {
+      if (isLongBodyRow && cIdx > 0) {
         cell.classList.add('tema-cell');
       }
       cell.textContent = isSpacer ? '' : formattedVal;
@@ -630,14 +657,13 @@ function renderTable(tableId, rows, tableIndex) {
           if (newVal !== String(cellVal)) saveCell(tableIndex, origIdx, cIdx, newVal, cell, false);
         });
       }
-
-        
       tr.appendChild(cell);
     });
     table.appendChild(tr);
   });
   return activeCol;
 }
+
 function initColumnSnap(scrollId, tableId) {
   const container = document.getElementById(scrollId);
   const table = document.getElementById(tableId);
@@ -687,7 +713,6 @@ function initColumnSnap(scrollId, tableId) {
     });
   }, { passive: true });
 }
-
 function saveCell(tableIndex, rowIndex, colIndex, value, cellElement, isArchive) {
   const tableEditFlag = tableIndex === 1
     ? isEditEnabled1
@@ -704,12 +729,11 @@ function saveCell(tableIndex, rowIndex, colIndex, value, cellElement, isArchive)
     } else {
       targetTable = tableIndex === 1 ? cachedData.table1 : (tableIndex === 3 ? cachedData.table3 : cachedData.table2);
     }
-     if (targetTable) {
-   while (targetTable.length <= rowIndex) {
-     targetTable.push([]);
-   }
-   targetTable[rowIndex][colIndex] = value;
-
+    if (targetTable) {
+      while (targetTable.length <= rowIndex) {
+        targetTable.push([]);
+      }
+      targetTable[rowIndex][colIndex] = value;
       cachedData.lastUpdated = localStamp;
       if (!isArchive) {
         const hKey = normalizeHeaderKey((targetTable.at(0) || []).at(colIndex));
@@ -907,6 +931,25 @@ function bootApp() {
 
 if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', bootApp); else bootApp();
 
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    if (isApkApp) {
+      navigator.serviceWorker.getRegistrations().then(regs => {
+        regs.forEach(r => r.unregister());
+      }).catch(() => {});
+      if ('caches' in window) {
+        caches.keys().then(keys => {
+          keys.forEach(key => caches.delete(key));
+        }).catch(() => {});
+      }
+      return;
+    }
+
+    let refreshing = false;
+    const reloadOnce = () => {
+      if (!refreshing) {
+        refreshing = true;
+        window.location.reload();
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     if (isApkApp) {
