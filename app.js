@@ -2,7 +2,7 @@ const API_HOST = ['script', 'google', 'com'].join('.');
 const API_URL = 'https://' + API_HOST + '/macros/s/AKfycbx6nli0VU42FJwE72gfOK4M_Lg0Vd1qftDqaX5WLBa6oUuyEqltuZJYePjubzUAG3XnDg/exec';
 
 const isApkApp = /wv\)|Median|GoNative|WebIntoApp/i.test(navigator.userAgent) || window.location.protocol === 'file:';
-const EDITOR_KEY_STORAGE = 'grafik_editor_secret_v2', EXPECTED_SECRET = '8482', CACHE_KEY = 'gas_dual_tables_cache_v98', OFFLINE_SNAPSHOT = null;
+const EDITOR_KEY_STORAGE = 'grafik_editor_secret_v2', EXPECTED_SECRET = '8482', CACHE_KEY = 'gas_dual_tables_cache_v99', OFFLINE_SNAPSHOT = null;
 let editorSecret = '';
 try { editorSecret = localStorage.getItem(EDITOR_KEY_STORAGE) || ''; } catch (e) {}
 let isViewOnlyMode = (editorSecret !== EXPECTED_SECRET), isForceReadOnly = false;
@@ -558,38 +558,9 @@ function renderTable(tableId, rows, tableIndex) {
   const table = document.getElementById(tableId);
   if (!table) return -1;
   table.innerHTML = '';
-    if ((!rows || !rows.length) && tableIndex !== 2 && tableIndex !== 3) return -1;
+  if ((!rows || !rows.length) && tableIndex !== 2 && tableIndex !== 3) return -1;
 
   let normalizedRows = Array.isArray(rows) ? rows.map(r => (Array.isArray(r) ? r.slice() : [])) : [];
-  if (tableIndex === 2 || tableIndex === 3) {
-    if (!normalizedRows[0]) normalizedRows[0] = ['Дата'];
-    let hasAnyDate = false;
-    for (let c = 1; c < normalizedRows[0].length; c++) {
-      if (String(normalizedRows[0][c] || '').trim() !== '') {
-        hasAnyDate = true;
-        break;
-      }
-    }
-    if (!hasAnyDate) {
-      const now = new Date(), day = now.getDay(), diffToMon = day === 0 ? -6 : 1 - day;
-      const baseMon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
-      const pad = n => String(n).padStart(2, '0');
-      normalizedRows[0] = ['Дата'];
-      for (let i = 0; i < 52; i++) {
-        if (tableIndex === 3) {
-          const m = new Date(baseMon.getFullYear(), baseMon.getMonth(), baseMon.getDate() + i * 7);
-          const s = new Date(m.getFullYear(), m.getMonth(), m.getDate() + 6);
-          normalizedRows[0].push(`По группам\nс ${pad(m.getDate())} по ${pad(s.getDate())} ${MONTHS_RU[s.getMonth()]}`);
-        } else {
-          const s = new Date(baseMon.getFullYear(), baseMon.getMonth(), baseMon.getDate() + 6 + i * 7);
-          normalizedRows[0].push(`${s.getDate()} ${MONTHS_RU[s.getMonth()]}\nвоскресенье`);
-        }
-      }
-    }
-  }
-
-
-    let normalizedRows = rows.map(r => r.slice());
   if (tableIndex === 2 || tableIndex === 3) {
     if (!normalizedRows[0]) normalizedRows[0] = ['Дата'];
     let hasAnyDate = false;
@@ -622,7 +593,6 @@ function renderTable(tableId, rows, tableIndex) {
         lastValidCol = c;
       }
     }
-
     const colCount = Math.max(lastValidCol + 1, 2);
     const defaultLabels = ['Дата', 'Кто', 'Тема', ''];
     while (normalizedRows.length < 4) {
@@ -985,6 +955,25 @@ function bootApp() {
 
 if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', bootApp); else bootApp();
 
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    if (isApkApp) {
+      navigator.serviceWorker.getRegistrations().then(regs => {
+        regs.forEach(r => r.unregister());
+      }).catch(() => {});
+      if ('caches' in window) {
+        caches.keys().then(keys => {
+          keys.forEach(key => caches.delete(key));
+        }).catch(() => {});
+      }
+      return;
+    }
+
+    let refreshing = false;
+    const reloadOnce = () => {
+      if (!refreshing) {
+        refreshing = true;
+        window.location.reload();
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     if (isApkApp) {
