@@ -558,7 +558,36 @@ function renderTable(tableId, rows, tableIndex) {
   const table = document.getElementById(tableId);
   if (!table) return -1;
   table.innerHTML = '';
-  if (!rows || !rows.length) return -1;
+    if ((!rows || !rows.length) && tableIndex !== 2 && tableIndex !== 3) return -1;
+
+  let normalizedRows = Array.isArray(rows) ? rows.map(r => (Array.isArray(r) ? r.slice() : [])) : [];
+  if (tableIndex === 2 || tableIndex === 3) {
+    if (!normalizedRows[0]) normalizedRows[0] = ['Дата'];
+    let hasAnyDate = false;
+    for (let c = 1; c < normalizedRows[0].length; c++) {
+      if (String(normalizedRows[0][c] || '').trim() !== '') {
+        hasAnyDate = true;
+        break;
+      }
+    }
+    if (!hasAnyDate) {
+      const now = new Date(), day = now.getDay(), diffToMon = day === 0 ? -6 : 1 - day;
+      const baseMon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
+      const pad = n => String(n).padStart(2, '0');
+      normalizedRows[0] = ['Дата'];
+      for (let i = 0; i < 52; i++) {
+        if (tableIndex === 3) {
+          const m = new Date(baseMon.getFullYear(), baseMon.getMonth(), baseMon.getDate() + i * 7);
+          const s = new Date(m.getFullYear(), m.getMonth(), m.getDate() + 6);
+          normalizedRows[0].push(`По группам\nс ${pad(m.getDate())} по ${pad(s.getDate())} ${MONTHS_RU[s.getMonth()]}`);
+        } else {
+          const s = new Date(baseMon.getFullYear(), baseMon.getMonth(), baseMon.getDate() + 6 + i * 7);
+          normalizedRows[0].push(`${s.getDate()} ${MONTHS_RU[s.getMonth()]}\nвоскресенье`);
+        }
+      }
+    }
+  }
+
 
     let normalizedRows = rows.map(r => r.slice());
   if (tableIndex === 2 || tableIndex === 3) {
