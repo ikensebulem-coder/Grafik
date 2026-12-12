@@ -114,7 +114,8 @@
     td.edited-cell, #table1 tr.beige-row td.edited-cell, td.edited-cell .tema-editor { background-color: #d6eedb !important; }
     #table1 tr.spacer-row td { height: 10px; padding: 0; background-color: #e4e8ee !important; border-right: none; border-top: 2px solid #5f6368; border-bottom: 2px solid #5f6368; cursor: default; }
     #table1 tr.spacer-row td:first-child { border-right: 2px solid #5f6368; }
-    #table2 th:not(:first-child), #table2 td:not(:first-child), #table3 th:not(:first-child), #table3 td:not(:first-child) { width: calc(100vw - 192px); min-width: calc(100vw - 192px); max-width: calc(100vw - 192px); }
+    #table2 th:not(:first-child), #table2 td:not(:first-child), #table3 th:not(:first-child), #table3 td:not(:first-child) { width: calc(100vw - 170px); min-width: calc(100vw - 170px); max-width: calc(100vw - 170px); }
+
     #table2 tr:nth-child(4) td:first-child, #table3 tr:nth-child(4) td:first-child { text-align: center !important; vertical-align: top !important; padding-top: 10px; }
     td.tema-cell { padding: 0 !important; vertical-align: top !important; text-align: left !important; height: 54px; }
     .tema-editor { width: 100%; min-height: 54px; padding: 6px 8px; font-size: 15px; text-align: left; vertical-align: top; outline: none; white-space: pre-line; word-break: break-word; }
@@ -166,7 +167,8 @@
       th, td { width: 88px; min-width: 88px; max-width: 88px; padding: 5px 2px; }
       #table1 td { padding: 7px 2px; height: 33px; }
       td:first-child, th:first-child { width: 92px; min-width: 92px; max-width: 92px; padding: 4px 2px; }
-      #table2 th:not(:first-child), #table2 td:not(:first-child), #table3 th:not(:first-child), #table3 td:not(:first-child) { width: calc(100vw - 154px); min-width: calc(100vw - 154px); max-width: calc(100vw - 154px); }
+      #table2 th:not(:first-child), #table2 td:not(:first-child), #table3 th:not(:first-child), #table3 td:not(:first-child) { width: calc(100vw - 134px); min-width: calc(100vw - 134px); max-width: calc(100vw - 134px); }
+
     }
   </style>
 </head>
@@ -258,7 +260,7 @@
   <script>
     (function () {
       var s = document.createElement('script');
-      var base = 'app.js?v=65';
+      var base = 'app.js?v=66';
       s.src = navigator.onLine ? (base + '&t=' + Date.now()) : base;
       s.onerror = function () {
         var fallback = document.createElement('script');
