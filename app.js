@@ -704,8 +704,12 @@ function saveCell(tableIndex, rowIndex, colIndex, value, cellElement, isArchive)
     } else {
       targetTable = tableIndex === 1 ? cachedData.table1 : (tableIndex === 3 ? cachedData.table3 : cachedData.table2);
     }
-    if (targetTable && targetTable.at(rowIndex)) {
-      targetTable.at(rowIndex).splice(colIndex, 1, value);
+     if (targetTable) {
+   while (targetTable.length <= rowIndex) {
+     targetTable.push([]);
+   }
+   targetTable[rowIndex][colIndex] = value;
+
       cachedData.lastUpdated = localStamp;
       if (!isArchive) {
         const hKey = normalizeHeaderKey((targetTable.at(0) || []).at(colIndex));
