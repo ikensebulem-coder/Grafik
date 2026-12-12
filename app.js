@@ -974,25 +974,6 @@ if ('serviceWorker' in navigator) {
       if (!refreshing) {
         refreshing = true;
         window.location.reload();
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    if (isApkApp) {
-      navigator.serviceWorker.getRegistrations().then(regs => {
-        regs.forEach(r => r.unregister());
-      }).catch(() => {});
-      if ('caches' in window) {
-        caches.keys().then(keys => {
-          keys.forEach(key => caches.delete(key));
-        }).catch(() => {});
-      }
-      return;
-    }
-
-    let refreshing = false;
-    const reloadOnce = () => {
-      if (!refreshing) {
-        refreshing = true;
-        window.location.reload();
       }
     };
     navigator.serviceWorker.addEventListener('controllerchange', reloadOnce);
@@ -1013,3 +994,4 @@ if ('serviceWorker' in navigator) {
     }).catch(() => {});
   });
 }
+
