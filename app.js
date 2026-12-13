@@ -142,7 +142,8 @@ function renderVpsArchiveList() {
     dateSpan.textContent = rawDate.replace(/\n/g, ' ').replace(/\s*воскресенье/i, ' (воскресенье)') || 'Без даты';
     header.appendChild(dateSpan);
 
-    if (rawWho) {
+        if (rawWho && !isWeekTab) {
+
       const whoSpan = document.createElement('span');
       whoSpan.className = 'vps-archive-who';
       whoSpan.textContent = rawWho;
