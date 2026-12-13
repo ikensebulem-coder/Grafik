@@ -50,9 +50,11 @@
     .vps-verse-box.main-verse .vps-verse-ref { font-size: 12.5px; margin-bottom: 2px; }
     .vps-verse-box.main-verse .vps-verse-text { font-size: 15px; }
     .vps-sheet-handle { width: 42px; height: 4px; background: #cbd2d9; border-radius: 4px; margin: 0 auto 6px; flex-shrink: 0; }
-    .vps-tabs-bar { display: flex; gap: 4px; padding: 3px; margin: 0 2px 6px; background: #e2e7ee; border: 1px solid #d0d7e2; border-radius: 999px; flex-shrink: 0; }
-    .vps-tab-btn { flex: 1; border: none; background: transparent; color: #4a4f55; font-size: 12.5px; font-weight: bold; padding: 6px 10px; border-radius: 999px; cursor: pointer; transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease; -webkit-tap-highlight-color: transparent; }
-    .vps-tab-btn.active { background: #1a73e8; color: #ffffff; box-shadow: 0 2px 6px rgba(26, 115, 232, 0.28); }
+    .vps-tabs-bar { display: flex; gap: 6px; padding: 4px; margin: 0 2px 7px; background: #fce8e6; border: 1.5px solid #f6aea9; border-radius: 14px; flex-shrink: 0; }
+    .vps-tab-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1px solid #f6aea9; background: #ffffff; color: #7f1d1d; padding: 7px 6px; border-radius: 10px; cursor: pointer; line-height: 1.15; transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; -webkit-tap-highlight-color: transparent; }
+    .vps-tab-title { font-size: 14px; font-weight: bold; }
+    .vps-tab-sub { font-size: 11px; font-weight: normal; opacity: 0.9; }
+    .vps-tab-btn.active { background: #d93025; color: #ffffff; border-color: #b31412; box-shadow: 0 3px 8px rgba(217, 48, 37, 0.35); }
     .vps-edit-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 32px; padding: 6px 14px; margin: 0 2px 6px; background: #eceff4; border: 1px solid #d5dbe3; border-radius: 999px; flex-shrink: 0; transition: background 0.2s ease, border-color 0.2s ease; }
     .vps-edit-bar.archive-active { background: #fef3c7; border-color: #f59e0b; }
     .vps-edit-bar .switch-label { font-size: 11.5px; color: #4a4f55; font-weight: 600; }
@@ -68,28 +70,26 @@
     #scroll2, #scroll3 { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; border-radius: 10px; touch-action: pan-y; }
     #table2, #table3 { height: 100%; min-height: 100%; }
     #table2 tr:first-child th, #table3 tr:first-child th,
-    #table2 tr:first-child th:first-child, #table3 tr:first-child th:first-child { height: 30px !important; min-height: 30px !important; max-height: 30px !important; padding: 1px 4px !important; line-height: 1.1 !important; vertical-align: middle !important; }
-    #table2 tr:nth-child(2) td, #table3 tr:nth-child(2) td { height: 24px !important; min-height: 24px !important; max-height: 24px !important; padding: 1px 6px !important; font-weight: bold; line-height: 1.1 !important; }
-    #table2 tr:nth-child(3) td, #table3 tr:nth-child(3) td { height: 24px !important; min-height: 24px !important; max-height: 24px !important; padding: 1px 6px !important; font-weight: 600; line-height: 1.1 !important; }
-    #table2 tr:nth-child(4) td, #table3 tr:nth-child(4) td { height: 100% !important; vertical-align: top !important; text-align: left !important; padding: 6px 8px !important; font-size: 15px; line-height: 1.35; }
+    #table2 tr:first-child th:first-child, #table3 tr:first-child th:first-child { height: 30px !important; min-height: 30px !important; max-height: 30px !important; padding: 1px 4px !important; font-size: 13px !important; line-height: 1.1 !important; vertical-align: middle !important; }
+    #table2 tr:nth-child(2) td, #table3 tr:nth-child(2) td { height: 24px !important; min-height: 24px !important; max-height: 24px !important; padding: 1px 6px !important; font-size: 13.5px !important; font-weight: bold; line-height: 1.1 !important; }
+    #table2 tr:nth-child(3) td, #table3 tr:nth-child(3) td { height: 24px !important; min-height: 24px !important; max-height: 24px !important; padding: 1px 6px !important; font-size: 13.5px !important; font-weight: 600; line-height: 1.1 !important; }
+    #table2 tr:nth-child(4) td, #table3 tr:nth-child(4) td { height: 100% !important; vertical-align: top !important; text-align: left !important; padding: 6px 8px !important; font-size: 13.5px !important; line-height: 1.35; }
+    #table2 th:first-child, #table2 td:first-child,
+    #table3 th:first-child, #table3 td:first-child { width: 58px !important; min-width: 58px !important; max-width: 58px !important; font-size: 13px !important; padding: 2px 3px !important; }
     .vps-archive-list { display: none; flex: 1; min-height: 0; flex-direction: column; gap: 8px; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 2px 2px 6px; touch-action: pan-y; }
     .vps-archive-card { background: #ffffff; border: 1.5px solid #d5dbe3; border-left: 4px solid #d97706; border-radius: 10px; padding: 9px 11px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05); flex-shrink: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color 0.16s ease, box-shadow 0.16s ease; }
     .vps-archive-card.expanded { border-color: #f59e0b; box-shadow: 0 3px 10px rgba(217, 119, 6, 0.14); }
-    .vps-archive-card.editing { cursor: default; border-color: #1a73e8; border-left-color: #1a73e8; }
     .vps-archive-card-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid #eef1f5; }
     .vps-archive-date { font-size: 12.5px; font-weight: bold; color: #92400e; background: #fef3c7; padding: 2px 8px; border-radius: 6px; white-space: nowrap; flex-shrink: 0; }
-    .vps-archive-header-right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; flex: 1; }
-    .vps-archive-who { font-size: 13.5px; font-weight: bold; color: #202124; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .vps-archive-who { font-size: 13.5px; font-weight: bold; color: #202124; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
+    .vps-archive-topic-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .vps-archive-chevron { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: #fef3c7; border: 1.5px solid #f59e0b; color: #b45309; font-size: 17px; font-weight: bold; line-height: 1; flex-shrink: 0; transition: transform 0.22s ease, background 0.2s ease, color 0.2s ease; }
     .vps-archive-card.expanded .vps-archive-chevron { transform: rotate(180deg); background: #f59e0b; border-color: #d97706; color: #ffffff; }
-    .vps-archive-topic { font-size: 14px; color: #202124; line-height: 1.3; white-space: pre-line; word-break: break-word; }
+    .vps-archive-topic { flex: 1; min-width: 0; font-size: 14px; color: #202124; line-height: 1.3; white-space: pre-line; word-break: break-word; }
     .vps-archive-topic.empty { color: #80868b; font-style: italic; }
     .vps-archive-details { display: none; margin-top: 8px; padding-top: 7px; border-top: 1px dashed #e0e4eb; font-size: 13.5px; color: #3c4043; line-height: 1.38; white-space: pre-line; word-break: break-word; }
     .vps-archive-card.expanded .vps-archive-details { display: block !important; }
     .vps-archive-details-empty { color: #80868b; font-style: italic; font-size: 13px; }
-    .vps-archive-edit-field { outline: 1px dashed #93c5fd; border-radius: 4px; padding: 2px 5px; background: #f8fbff; min-width: 48px; display: inline-block; }
-    .vps-archive-edit-block { outline: 1px dashed #93c5fd; border-radius: 6px; padding: 5px 7px; background: #f8fbff; min-height: 32px; display: block; width: 100%; }
-    .vps-archive-edit-field:focus, .vps-archive-edit-block:focus { outline: 2px solid #1a73e8; background: #ffffff; }
     .vps-archive-empty { margin: auto; text-align: center; color: #5f6368; font-size: 15px; padding: 24px 16px; background: #ffffff; border: 1.5px dashed #cbd2d9; border-radius: 12px; width: 100%; }
     .vps-sheet-footer { padding-top: 6px; flex-shrink: 0; display: flex; justify-content: center; }
     .section { flex: 1; min-height: 0; display: flex; flex-direction: column; background: transparent; border: none; padding: 0; margin-bottom: 0; }
@@ -104,12 +104,12 @@
     td:first-child, th:first-child { position: -webkit-sticky; position: sticky; left: 0; width: 115px; min-width: 115px; max-width: 115px; padding: 5px 4px; white-space: pre-line; word-break: break-word; font-size: 14px; border-right: 2px solid #5f6368; text-align: center; vertical-align: middle; }
     td:first-child { z-index: 5; font-weight: 500; background-color: #f9f3e6; border-bottom: 1px solid #80868b; }
     th:first-child { top: 0; z-index: 9; background-color: #eef1f5; color: #202124; border-bottom: 2px solid #5f6368; }
-    #table1 tr:first-child th, #table1 tr.sub-header-row td, #table1 tr:first-child th:first-child, #table1 tr.sub-header-row td:first-child { height: 42px; min-height: 42px; max-height: 42px; background-color: #eef1f5; color: #202124; font-weight: bold; border-bottom: 2px solid #5f6368; line-height: 1.3; white-space: nowrap; }
+    #table1 tr:first-child th, #table1 tr.sub-header-row td, #table1 tr:first-child th:first-child, #table1 tr.sub-header-row td:first-child { height: 42px; min-height: 42px; max-height: 42px; background-color: #eef1f5; color: #202124; font-weight: bold; border-bottom: 2px solid #5f6368; line-height: 1.25; white-space: pre-line; }
     #table1 tr.beige-row td { background-color: #f9f3e6 !important; }
-    td.edited-cell, #table1 tr.beige-row td.edited-cell, td.edited-cell .tema-editor { background-color: #d6eedb !important; }
+    td.edited-cell, #table1 tr.beige-row td.edited-cell { background-color: #d6eedb !important; }
     #table1 tr.spacer-row td { height: 10px; padding: 0; background-color: #e4e8ee !important; border-right: none; border-top: 2px solid #5f6368; border-bottom: 2px solid #5f6368; cursor: default; }
     #table1 tr.spacer-row td:first-child { border-right: 2px solid #5f6368; }
-    #table2 th:not(:first-child), #table2 td:not(:first-child), #table3 th:not(:first-child), #table3 td:not(:first-child) { width: calc(100vw - 170px); min-width: calc(100vw - 170px); max-width: calc(100vw - 170px); }
+    #table2 th:not(:first-child), #table2 td:not(:first-child), #table3 th:not(:first-child), #table3 td:not(:first-child) { width: calc(100vw - 106px); min-width: calc(100vw - 106px); max-width: calc(100vw - 106px); }
     #table2 tr:nth-child(4) td:first-child, #table3 tr:nth-child(4) td:first-child { text-align: center !important; vertical-align: top !important; padding-top: 10px; }
     td.tema-cell { padding: 6px 8px !important; vertical-align: top !important; text-align: left !important; height: 100%; }
     td[contenteditable="true"]:focus { outline: 2px solid #1a73e8; outline-offset: -2px; background-color: #ffffff !important; }
@@ -132,7 +132,8 @@
       .vps-verse-text { font-size: 15px; }
       .vps-verse-box.main-verse .vps-verse-ref { font-size: 12px; }
       .vps-verse-box.main-verse .vps-verse-text { font-size: 14px; }
-      .vps-tab-btn { font-size: 12px; padding: 5px 8px; }
+      .vps-tab-title { font-size: 13.5px; }
+      .vps-tab-sub { font-size: 10.5px; }
       .vps-edit-bar { min-height: 30px; padding: 5px 12px; margin: 0 2px 6px; gap: 6px; }
       .vps-edit-bar .switch-label { font-size: 11px; }
       .vps-nav-bar { gap: 10px; margin: 8px 0 2px; }
@@ -160,7 +161,7 @@
       th, td { width: 88px; min-width: 88px; max-width: 88px; padding: 5px 2px; }
       #table1 td { padding: 7px 2px; height: 33px; }
       td:first-child, th:first-child { width: 92px; min-width: 92px; max-width: 92px; padding: 4px 2px; }
-      #table2 th:not(:first-child), #table2 td:not(:first-child), #table3 th:not(:first-child), #table3 td:not(:first-child) { width: calc(100vw - 134px); min-width: calc(100vw - 134px); max-width: calc(100vw - 134px); }
+      #table2 th:not(:first-child), #table2 td:not(:first-child), #table3 th:not(:first-child), #table3 td:not(:first-child) { width: calc(100vw - 92px); min-width: calc(100vw - 92px); max-width: calc(100vw - 92px); }
     }
   </style>
 </head>
@@ -193,8 +194,14 @@
     </div>
     <div class="vps-sheet-handle"></div>
     <div class="vps-tabs-bar" role="tablist">
-      <button type="button" id="vpsTabWeekBtn" class="vps-tab-btn active" role="tab" aria-selected="true" onclick="switchVpsTab('week')">На неделе</button>
-      <button type="button" id="vpsTabSunBtn" class="vps-tab-btn" role="tab" aria-selected="false" onclick="switchVpsTab('sunday')">Воскресенье</button>
+      <button type="button" id="vpsTabWeekBtn" class="vps-tab-btn active" role="tab" aria-selected="true" onclick="switchVpsTab('week')">
+        <span class="vps-tab-title">ВПС на неделе</span>
+        <span class="vps-tab-sub">(по группам)</span>
+      </button>
+      <button type="button" id="vpsTabSunBtn" class="vps-tab-btn" role="tab" aria-selected="false" onclick="switchVpsTab('sunday')">
+        <span class="vps-tab-title">ВПС в воскресенье</span>
+        <span class="vps-tab-sub">(общая)</span>
+      </button>
     </div>
     <div id="vpsEditBar" class="vps-edit-bar">
       <div id="vpsArchiveControlGroup" class="edit-control-group archive-group">
@@ -252,7 +259,7 @@
   <script>
     (function () {
       var s = document.createElement('script');
-      var base = 'app.js?v=74';
+      var base = 'app.js?v=75';
       s.src = navigator.onLine ? (base + '&t=' + Date.now()) : base;
       s.onerror = function () {
         var fallback = document.createElement('script');
