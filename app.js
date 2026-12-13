@@ -1,5 +1,5 @@
 const API_HOST = ['script', 'google', 'com'].join('.');
-const API_URL = 'https://' + API_HOST + '/macros/s/AKfycbx6nli0VU42FJwE72gfOK4M_Lg0Vd1qftDqaX5WLBa6oUuyEqltuZJYePjubzUAG3XnDg/exec';
+const API_URL = 'https://' + API_HOST + '/macros/s/AKfycbwag-585VTKuWgeUTh7sdOfv5T_qbrm8JtvNSPHMTjX9czIBGqE1xlA2iGfhjODF3Fh/exec';
 
 const isApkApp = /wv\)|Median|GoNative|WebIntoApp/i.test(navigator.userAgent) || window.location.protocol === 'file:';
 const EDITOR_KEY_STORAGE = 'grafik_editor_secret_v2', EXPECTED_SECRET = '8482', CACHE_KEY = 'gas_dual_tables_cache_v99', OFFLINE_SNAPSHOT = null;
