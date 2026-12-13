@@ -2,7 +2,7 @@ const API_HOST = ['script', 'google', 'com'].join('.');
 const API_URL = 'https://' + API_HOST + '/macros/s/AKfycbwag-585VTKuWgeUTh7sdOfv5T_qbrm8JtvNSPHMTjX9czIBGqE1xlA2iGfhjODF3Fh/exec';
 
 const isApkApp = /wv\)|Median|GoNative|WebIntoApp/i.test(navigator.userAgent) || window.location.protocol === 'file:';
-const EDITOR_KEY_STORAGE = 'grafik_editor_secret_v2', EXPECTED_SECRET = '8482', CACHE_KEY = 'gas_dual_tables_cache_v99', OFFLINE_SNAPSHOT = null;
+const EDITOR_KEY_STORAGE = 'grafik_editor_secret_v2', EXPECTED_SECRET = '8482', CACHE_KEY = 'gas_dual_tables_cache_v100', OFFLINE_SNAPSHOT = null;
 let editorSecret = '';
 try { editorSecret = localStorage.getItem(EDITOR_KEY_STORAGE) || ''; } catch (e) {}
 let isViewOnlyMode = (editorSecret !== EXPECTED_SECRET), isForceReadOnly = false;
@@ -57,7 +57,7 @@ function setTableColumnIndex(tableId, targetIdx, instant) {
   const targetHeader = headers[clamped + 1];
   const offset = targetHeader ? Math.max(0, targetHeader.offsetLeft - stickyWidth) : 0;
   const cells = table.querySelectorAll('th:not(:first-child), td:not(:first-child)');
-  const transitionVal = instant ? 'none' : 'transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1)';
+  const transitionVal = instant ? 'none' : 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
   cells.forEach(cell => {
     cell.style.transition = transitionVal;
     cell.style.transform = `translate3d(-${offset}px, 0, 0)`;
@@ -97,11 +97,8 @@ function renderVpsArchiveList() {
   listEl.innerHTML = '';
 
   const isWeekTab = activeVpsTab === 'week';
-  const tableIndex = isWeekTab ? 3 : 2;
   const archiveKey = isWeekTab ? 'archive3' : 'archive2';
   const rows = (cachedData && cachedData[archiveKey]) ? cachedData[archiveKey] : [];
-  const tableEditFlag = isWeekTab ? isEditEnabled3 : isEditEnabled2;
-  const canEdit = !isViewOnlyMode && !isForceReadOnly && !OFFLINE_SNAPSHOT && tableEditFlag;
 
   if (!rows.length || !rows[0] || rows[0].length <= 1) {
     const empty = document.createElement('div');
@@ -124,107 +121,59 @@ function renderVpsArchiveList() {
     const rawTopic = topicRowIdx !== -1 ? String((rows[topicRowIdx] || [])[c] || '').trim() : '';
     const rawDesc = descRowIdx !== -1 ? String((rows[descRowIdx] || [])[c] || '').trim() : '';
 
-    if (!rawDate && !rawWho && !rawTopic && !rawDesc && !canEdit) continue;
+    if (!rawDate && !rawWho && !rawTopic && !rawDesc) continue;
 
     const card = document.createElement('div');
     card.className = 'vps-archive-card';
-    if (canEdit) card.classList.add('editing');
-    const isExpanded = canEdit || Boolean(expandedArchiveCards[archiveKey][c]);
+    const isExpanded = Boolean(expandedArchiveCards[archiveKey][c]);
     if (isExpanded) card.classList.add('expanded');
 
-    if (!canEdit) {
-      card.addEventListener('click', () => {
-        const nextState = !card.classList.contains('expanded');
-        expandedArchiveCards[archiveKey][c] = nextState;
-        card.classList.toggle('expanded', nextState);
-      });
-    }
+    card.addEventListener('click', () => {
+      const nextState = !card.classList.contains('expanded');
+      expandedArchiveCards[archiveKey][c] = nextState;
+      card.classList.toggle('expanded', nextState);
+    });
 
     const header = document.createElement('div');
     header.className = 'vps-archive-card-header';
 
     const dateSpan = document.createElement('span');
     dateSpan.className = 'vps-archive-date';
-    if (canEdit) {
-      dateSpan.classList.add('vps-archive-edit-field');
-      dateSpan.contentEditable = 'true';
-      dateSpan.textContent = rawDate;
-      dateSpan.addEventListener('click', e => e.stopPropagation());
-      dateSpan.addEventListener('blur', () => {
-        const newVal = dateSpan.innerText.replace(/\r\n/g, '\n').replace(/\n$/, '');
-        if (newVal !== rawDate) saveCell(tableIndex, 0, c, newVal, null, true);
-      });
-    } else {
-      dateSpan.textContent = rawDate.replace(/\n/g, ' ').replace(/\s*воскресенье/i, ' (воскресенье)') || 'Без даты';
-    }
+    dateSpan.textContent = rawDate.replace(/\n/g, ' ').replace(/\s*воскресенье/i, ' (воскресенье)') || 'Без даты';
     header.appendChild(dateSpan);
 
-    const rightWrap = document.createElement('div');
-    rightWrap.className = 'vps-archive-header-right';
-
-    if (canEdit && whoRowIdx !== -1) {
-      const whoEdit = document.createElement('span');
-      whoEdit.className = 'vps-archive-who vps-archive-edit-field';
-      whoEdit.contentEditable = 'true';
-      whoEdit.textContent = rawWho;
-      whoEdit.addEventListener('click', e => e.stopPropagation());
-      whoEdit.addEventListener('blur', () => {
-        const newVal = whoEdit.innerText.replace(/\r\n/g, '\n').replace(/\n$/, '');
-        if (newVal !== rawWho) saveCell(tableIndex, whoRowIdx, c, newVal, null, true);
-      });
-      rightWrap.appendChild(whoEdit);
-    } else if (rawWho) {
+    if (rawWho) {
       const whoSpan = document.createElement('span');
       whoSpan.className = 'vps-archive-who';
       whoSpan.textContent = rawWho;
-      rightWrap.appendChild(whoSpan);
+      header.appendChild(whoSpan);
     }
 
-    if (!canEdit) {
-      const chev = document.createElement('span');
-      chev.className = 'vps-archive-chevron';
-      chev.textContent = '▾';
-      rightWrap.appendChild(chev);
-    }
-
-    header.appendChild(rightWrap);
     card.appendChild(header);
 
-    if (topicRowIdx !== -1) {
-      const topicDiv = document.createElement('div');
-      topicDiv.className = 'vps-archive-topic';
-      if (canEdit) {
-        topicDiv.classList.add('vps-archive-edit-block');
-        topicDiv.contentEditable = 'true';
-        topicDiv.textContent = rawTopic;
-        topicDiv.addEventListener('click', e => e.stopPropagation());
-        topicDiv.addEventListener('blur', () => {
-          const newVal = topicDiv.innerText.replace(/\r\n/g, '\n').replace(/\n$/, '');
-          if (newVal !== rawTopic) saveCell(tableIndex, topicRowIdx, c, newVal, null, true);
-        });
-      } else if (rawTopic) {
-        topicDiv.textContent = rawTopic;
-      } else {
-        topicDiv.classList.add('empty');
-        topicDiv.textContent = 'Тема не указана';
-      }
-      card.appendChild(topicDiv);
+    const topicRow = document.createElement('div');
+    topicRow.className = 'vps-archive-topic-row';
+
+    const topicDiv = document.createElement('div');
+    topicDiv.className = 'vps-archive-topic';
+    if (rawTopic) {
+      topicDiv.textContent = rawTopic;
+    } else {
+      topicDiv.classList.add('empty');
+      topicDiv.textContent = 'Тема не указана';
     }
+    topicRow.appendChild(topicDiv);
+
+    const chev = document.createElement('span');
+    chev.className = 'vps-archive-chevron';
+    chev.textContent = '▾';
+    topicRow.appendChild(chev);
+
+    card.appendChild(topicRow);
 
     const detailsDiv = document.createElement('div');
     detailsDiv.className = 'vps-archive-details';
-    if (canEdit && descRowIdx !== -1) {
-      const descEdit = document.createElement('div');
-      descEdit.className = 'vps-archive-edit-block';
-      descEdit.contentEditable = 'true';
-      descEdit.textContent = rawDesc;
-      descEdit.addEventListener('click', e => e.stopPropagation());
-      descEdit.addEventListener('blur', () => {
-        const newVal = descEdit.innerText.replace(/\r\n/g, '\n').replace(/\n$/, '');
-        if (newVal !== rawDesc) saveCell(tableIndex, descRowIdx, c, newVal, null, true);
-      });
-      detailsDiv.appendChild(descEdit);
-    } else if (rawDesc) {
+    if (rawDesc) {
       detailsDiv.textContent = rawDesc;
     } else {
       const emptyDetails = document.createElement('span');
@@ -257,8 +206,12 @@ function updateVpsTabsUI() {
 function switchVpsTab(tab) {
   if (tab !== 'week' && tab !== 'sunday') return;
   if (activeVpsTab === tab) return;
-  if (document.activeElement && typeof document.activeElement.blur === 'function') {
-    document.activeElement.blur();
+  const activeEl = document.activeElement;
+  if (activeEl && activeEl.isContentEditable) {
+    activeEl.dispatchEvent(new Event('blur'));
+    activeEl.blur();
+  } else if (activeEl && typeof activeEl.blur === 'function') {
+    activeEl.blur();
   }
   isEditEnabled2 = false;
   isEditEnabled3 = false;
@@ -330,7 +283,6 @@ function applyVpsArchiveState(enabled) {
   }
 }
 
-
 function openSecretModal() {
   const modal = document.getElementById('secretModal');
   const input = document.getElementById('secretCodeInput');
@@ -357,11 +309,6 @@ function updateEditToggleUI() {
     vpsBar.classList.toggle('archive-active', isVpsArchiveMode);
   }
 
-  const vpsEditLabel = document.getElementById('vpsEditLabel');
-  if (vpsEditLabel) {
-    vpsEditLabel.textContent = 'Редактировать таблицу';
-  }
-
   const archBtn = document.getElementById('vpsArchiveToggleBtn');
   const archGroup = document.getElementById('vpsArchiveControlGroup');
   if (archBtn && archGroup) {
@@ -372,7 +319,7 @@ function updateEditToggleUI() {
 
   const items = [
     { btn: document.getElementById('editToggleBtn'), group: document.getElementById('editControlGroup'), active: active1, hideItem: hidden },
-    { btn: document.getElementById('vpsEditToggleBtn'), group: document.getElementById('vpsEditControlGroup'), active: activeVps, hideItem: hidden }
+    { btn: document.getElementById('vpsEditToggleBtn'), group: document.getElementById('vpsEditControlGroup'), active: activeVps, hideItem: hidden || isVpsArchiveMode }
   ];
 
   items.forEach(({ btn, group, active, hideItem }) => {
@@ -399,22 +346,14 @@ function applyEditModeState(tableIndex, enabled) {
       const idx1 = colSliderState.table1.idx;
       mainActiveCol = renderTable('table1', cachedData.table1, 1);
       setTableColumnIndex('table1', idx1, true);
-    } else if (tableIndex === 2) {
-      if (isVpsArchiveMode) {
-        renderVpsArchiveList();
-      } else {
-        const idx2 = colSliderState.table2.idx;
-        vpsSunActiveCol = renderTable('table2', cachedData.table2 || [], 2);
-        setTableColumnIndex('table2', idx2, true);
-      }
-    } else if (tableIndex === 3) {
-      if (isVpsArchiveMode) {
-        renderVpsArchiveList();
-      } else {
-        const idx3 = colSliderState.table3.idx;
-        vpsWeekActiveCol = renderTable('table3', cachedData.table3 || [], 3);
-        setTableColumnIndex('table3', idx3, true);
-      }
+    } else if (tableIndex === 2 && !isVpsArchiveMode) {
+      const idx2 = colSliderState.table2.idx;
+      vpsSunActiveCol = renderTable('table2', cachedData.table2 || [], 2);
+      setTableColumnIndex('table2', idx2, true);
+    } else if (tableIndex === 3 && !isVpsArchiveMode) {
+      const idx3 = colSliderState.table3.idx;
+      vpsWeekActiveCol = renderTable('table3', cachedData.table3 || [], 3);
+      setTableColumnIndex('table3', idx3, true);
     }
   }
 }
@@ -441,29 +380,22 @@ function turnOffAllEditModes() {
       mainActiveCol = renderTable('table1', cachedData.table1, 1);
       setTableColumnIndex('table1', idx1, true);
     }
-    if (had2) {
-      if (isVpsArchiveMode) {
-        renderVpsArchiveList();
-      } else {
-        const idx2 = colSliderState.table2.idx;
-        vpsSunActiveCol = renderTable('table2', cachedData.table2 || [], 2);
-        setTableColumnIndex('table2', idx2, true);
-      }
+    if (had2 && !isVpsArchiveMode) {
+      const idx2 = colSliderState.table2.idx;
+      vpsSunActiveCol = renderTable('table2', cachedData.table2 || [], 2);
+      setTableColumnIndex('table2', idx2, true);
     }
-    if (had3) {
-      if (isVpsArchiveMode) {
-        renderVpsArchiveList();
-      } else {
-        const idx3 = colSliderState.table3.idx;
-        vpsWeekActiveCol = renderTable('table3', cachedData.table3 || [], 3);
-        setTableColumnIndex('table3', idx3, true);
-      }
+    if (had3 && !isVpsArchiveMode) {
+      const idx3 = colSliderState.table3.idx;
+      vpsWeekActiveCol = renderTable('table3', cachedData.table3 || [], 3);
+      setTableColumnIndex('table3', idx3, true);
     }
   }
 }
 
 function toggleEditMode(tableIndex) {
   if (OFFLINE_SNAPSHOT || isForceReadOnly) return;
+  if (tableIndex !== 1 && isVpsArchiveMode) return;
   const targetIdx = tableIndex === 1 ? 1 : getActiveVpsTableIndex();
   if (isViewOnlyMode) {
     pendingSecretAction = { type: 'edit', table: targetIdx };
@@ -561,6 +493,21 @@ function getCurrentWeekLabel(tableIndex) {
   const targetDate = new Date(monDate.getFullYear(), monDate.getMonth(), monDate.getDate());
   if (tableIndex === 2) targetDate.setDate(targetDate.getDate() + 6);
   return `${targetDate.getDate()} ${MONTHS_RU.at(targetDate.getMonth())}`;
+}
+
+function formatMondayToSundaySubHeader(mondayText) {
+  const clean = String(mondayText || '').trim().toLowerCase();
+  const m = clean.match(/^(\d{1,2})\s+([а-яё]+)/);
+  if (!m) return String(mondayText || '').replace(/\s*воскресенье/i, '\nвоскресенье');
+  const day = parseInt(m[1], 10);
+  const monthIdx = MONTHS_RU.indexOf(m[2]);
+  if (monthIdx === -1) return mondayText;
+  const now = new Date();
+  let year = now.getFullYear();
+  if (now.getMonth() >= 10 && monthIdx <= 1) year += 1;
+  else if (now.getMonth() <= 1 && monthIdx >= 10) year -= 1;
+  const sunDate = new Date(year, monthIdx, day + 6);
+  return `${sunDate.getDate()} ${MONTHS_RU[sunDate.getMonth()]}\nвоскресенье`;
 }
 function renderTable(tableId, rows, tableIndex) {
   const table = document.getElementById(tableId);
@@ -671,7 +618,14 @@ function renderTable(tableId, rows, tableIndex) {
 
     row.forEach((cellVal, cIdx) => {
       const cell = document.createElement(visualIdx === 0 ? 'th' : 'td');
-      let formattedVal = ((visualIdx === 0 || isSubHeader) && cIdx > 0) ? String(cellVal).replace(/\s*воскресенье/i, '\nвоскресенье') : cellVal;
+      let formattedVal = cellVal;
+      if (visualIdx === 0 && cIdx > 0) {
+        formattedVal = String(cellVal).replace(/\s*воскресенье/i, '\nвоскресенье');
+      } else if (isSubHeader && cIdx > 0) {
+        formattedVal = formatMondayToSundaySubHeader(cellVal);
+      } else if (isSubHeader && cIdx === 0) {
+        formattedVal = 'Воскресенье';
+      }
       if (isVpsTable && visualIdx === 0 && cIdx === 0) formattedVal = 'ВПС';
       if (visualIdx === 0 && cIdx > 0 && String(cellVal).includes(currentWeekLabel)) activeCol = cIdx;
       if (tableIndex === 1 && visualIdx > 0 && cIdx > 0 && !isSpacer && !isSubHeader) {
@@ -684,10 +638,21 @@ function renderTable(tableId, rows, tableIndex) {
       cell.textContent = isSpacer ? '' : formattedVal;
       if (canEdit && origIdx > 0 && !isSpacer && !isSubHeader) {
         cell.contentEditable = 'true';
-        cell.addEventListener('blur', () => {
+        let cellTimer = null;
+        let currentSavedVal = String(cellVal);
+        const commitCell = () => {
+          clearTimeout(cellTimer);
           const newVal = cell.innerText.replace(/\r\n/g, '\n').replace(/\n$/, '');
-          if (newVal !== String(cellVal)) saveCell(tableIndex, origIdx, cIdx, newVal, cell, false);
+          if (newVal !== currentSavedVal) {
+            currentSavedVal = newVal;
+            saveCell(tableIndex, origIdx, cIdx, newVal, cell, false);
+          }
+        };
+        cell.addEventListener('input', () => {
+          clearTimeout(cellTimer);
+          cellTimer = setTimeout(commitCell, 800);
         });
+        cell.addEventListener('blur', commitCell);
       }
       tr.appendChild(cell);
     });
@@ -695,13 +660,12 @@ function renderTable(tableId, rows, tableIndex) {
   });
   return activeCol;
 }
-
 function initColumnSnap(scrollId, tableId) {
   const container = document.getElementById(scrollId);
   const table = document.getElementById(tableId);
   if (!container || !table) return;
 
-  let startX = 0, startY = 0, lockedAxis = '';
+  let startX = 0, startY = 0, lockedAxis = '', baseOffset = 0, isDragging = false;
   const isThisTableEditing = () => {
     if (tableId === 'table1') return isEditEnabled1;
     if (tableId === 'table3') return isEditEnabled3;
@@ -710,31 +674,62 @@ function initColumnSnap(scrollId, tableId) {
 
   container.addEventListener('touchstart', e => {
     if (isThisTableEditing() && document.activeElement && container.contains(document.activeElement)) return;
+    if (!e.touches.length) return;
     startX = e.touches[0].clientX;
     startY = e.touches[0].clientY;
     lockedAxis = '';
+    isDragging = false;
+    const headers = table.querySelectorAll('tr:first-child th');
+    const state = colSliderState[tableId];
+    if (headers.length >= 2 && state) {
+      const stickyWidth = headers[0].offsetWidth;
+      const targetHeader = headers[state.idx + 1];
+      baseOffset = targetHeader ? Math.max(0, targetHeader.offsetLeft - stickyWidth) : 0;
+    } else {
+      baseOffset = 0;
+    }
   }, { passive: true });
 
   container.addEventListener('touchmove', e => {
-    if (lockedAxis || !e.touches.length) return;
-    const dx = Math.abs(e.touches[0].clientX - startX);
-    const dy = Math.abs(e.touches[0].clientY - startY);
-    if (dx > 8 || dy > 8) {
-      lockedAxis = dx > dy ? 'x' : 'y';
+    if (!e.touches.length) return;
+    const rawDx = e.touches[0].clientX - startX;
+    const rawDy = e.touches[0].clientY - startY;
+    if (!lockedAxis && (Math.abs(rawDx) > 8 || Math.abs(rawDy) > 8)) {
+      lockedAxis = Math.abs(rawDx) > Math.abs(rawDy) ? 'x' : 'y';
     }
+    if (lockedAxis !== 'x') return;
+    if (isThisTableEditing() && document.activeElement && container.contains(document.activeElement)) return;
+    isDragging = true;
+    const headers = table.querySelectorAll('tr:first-child th');
+    const state = colSliderState[tableId];
+    let maxOffset = 0;
+    if (headers.length >= 2 && state) {
+      const stickyWidth = headers[0].offsetWidth;
+      const lastHeader = headers[state.max + 1];
+      maxOffset = lastHeader ? Math.max(0, lastHeader.offsetLeft - stickyWidth) : 0;
+    }
+    let nextOffset = baseOffset - rawDx;
+    if (nextOffset < 0) nextOffset = nextOffset * 0.25;
+    else if (nextOffset > maxOffset) nextOffset = maxOffset + (nextOffset - maxOffset) * 0.25;
+    const cells = table.querySelectorAll('th:not(:first-child), td:not(:first-child)');
+    cells.forEach(cell => {
+      cell.style.transition = 'none';
+      cell.style.transform = `translate3d(-${nextOffset}px, 0, 0)`;
+    });
   }, { passive: true });
 
   container.addEventListener('touchend', e => {
     if (isThisTableEditing() && document.activeElement && container.contains(document.activeElement)) return;
-    if (lockedAxis === 'y') return;
+    if (lockedAxis !== 'x' && !isDragging) return;
     const touch = e.changedTouches && e.changedTouches[0];
-    if (!touch) return;
-    const dx = touch.clientX - startX;
-    const dy = touch.clientY - startY;
-    if (Math.abs(dx) <= Math.abs(dy) || Math.abs(dx) < 28) return;
     const state = colSliderState[tableId];
-    if (!state) return;
-    const nextIdx = dx < 0 ? state.idx + 1 : state.idx - 1;
+    if (!touch || !state) return;
+    const dx = touch.clientX - startX;
+    let nextIdx = state.idx;
+    if (Math.abs(dx) >= 24) {
+      nextIdx = dx < 0 ? state.idx + 1 : state.idx - 1;
+    }
+    isDragging = false;
     setTableColumnIndex(tableId, nextIdx, false);
   }, { passive: true });
 
@@ -745,6 +740,7 @@ function initColumnSnap(scrollId, tableId) {
     });
   }, { passive: true });
 }
+
 function saveCell(tableIndex, rowIndex, colIndex, value, cellElement, isArchive) {
   const tableEditFlag = tableIndex === 1
     ? isEditEnabled1
@@ -818,7 +814,6 @@ function saveCell(tableIndex, rowIndex, colIndex, value, cellElement, isArchive)
     })
   }).then(() => onSaved(null)).catch(onError);
 }
-
 function applyData(data, preserveScroll) {
   const prevIdx1 = colSliderState.table1.idx;
   const prevIdx2 = colSliderState.table2.idx;
@@ -1002,4 +997,3 @@ if ('serviceWorker' in navigator) {
     }).catch(() => {});
   });
 }
-
