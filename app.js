@@ -306,12 +306,14 @@ function syncVpsViewContainers() {
 }
 
 function applyVpsArchiveState(enabled) {
+  const activeEl = document.activeElement;
+  if (activeEl && activeEl.isContentEditable) {
+    activeEl.dispatchEvent(new Event('blur'));
+    activeEl.blur();
+  }
   isVpsArchiveMode = enabled;
   isEditEnabled2 = false;
   isEditEnabled3 = false;
-  if (document.activeElement && typeof document.activeElement.blur === 'function') {
-    document.activeElement.blur();
-  }
   updateEditToggleUI();
   syncVpsViewContainers();
   if (isVpsArchiveMode) {
@@ -327,6 +329,7 @@ function applyVpsArchiveState(enabled) {
     }
   }
 }
+
 
 function openSecretModal() {
   const modal = document.getElementById('secretModal');
@@ -417,9 +420,14 @@ function applyEditModeState(tableIndex, enabled) {
 }
 
 function turnOffAllEditModes() {
-  if (document.activeElement && typeof document.activeElement.blur === 'function') {
-    document.activeElement.blur();
+  const activeEl = document.activeElement;
+  if (activeEl && activeEl.isContentEditable) {
+    activeEl.dispatchEvent(new Event('blur'));
+    activeEl.blur();
+  } else if (activeEl && typeof activeEl.blur === 'function') {
+    activeEl.blur();
   }
+
   const had1 = isEditEnabled1;
   const had2 = isEditEnabled2;
   const had3 = isEditEnabled3;
