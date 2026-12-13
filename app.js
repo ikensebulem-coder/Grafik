@@ -608,6 +608,11 @@ function renderTable(tableId, rows, tableIndex) {
   }
 
   mappedRows.forEach(({ row, origIdx }, visualIdx) => {
+      mappedRows.forEach(({ row, origIdx }, visualIdx) => {
+    if (tableIndex === 3 && origIdx === 1) return;
+    const tr = document.createElement('tr');
+    const isSpacer = (tableIndex === 1 && origIdx === 15), isSubHeader = (tableIndex === 1 && origIdx === 16);
+
     const tr = document.createElement('tr');
     const isSpacer = (tableIndex === 1 && origIdx === 15), isSubHeader = (tableIndex === 1 && origIdx === 16);
     const rowLabel = String(row.at(0) || '').trim();
