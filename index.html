@@ -57,7 +57,6 @@
     .vps-tab-btn.active { background: #d93025; color: #ffffff; border-color: #b31412; box-shadow: 0 3px 8px rgba(217, 48, 37, 0.35); }
     .vps-edit-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 32px; padding: 6px 14px; margin: 0 2px 6px; background: #eceff4; border: 1px solid #d5dbe3; border-radius: 999px; flex-shrink: 0; transition: background 0.2s ease, border-color 0.2s ease; }
     .vps-edit-bar.archive-active #vpsEditControlGroup { display: none !important; }
-
     .vps-edit-bar .switch-label { font-size: 11.5px; color: #4a4f55; font-weight: 600; }
     .vps-edit-bar .edit-control-group.active .switch-label { color: #3b6ea5; }
     .vps-edit-bar .archive-group.active .switch-label { color: #b45309; }
@@ -70,14 +69,13 @@
     .vps-nav-btn:not(:disabled):active { background: #1557b0; }
     #scroll2, #scroll3 { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; border-radius: 10px; touch-action: pan-y; }
     #table2, #table3 { height: 100%; min-height: 100%; }
-        #table2 tr:first-child th, #table3 tr:first-child th,
+    #table2 tr:first-child th, #table3 tr:first-child th,
     #table2 tr:first-child th:first-child, #table3 tr:first-child th:first-child { height: 30px !important; min-height: 30px !important; max-height: 30px !important; padding: 1px 4px !important; font-size: 13px !important; line-height: 1.1 !important; vertical-align: middle !important; }
     #table2 tr:nth-child(2) td { height: 24px !important; min-height: 24px !important; max-height: 24px !important; padding: 1px 6px !important; font-size: 13px !important; font-weight: bold; line-height: 1.1 !important; }
     #table2 tr:nth-child(3) td, #table3 tr:nth-child(2) td { height: 24px !important; min-height: 24px !important; max-height: 24px !important; padding: 1px 6px !important; font-size: 13px !important; font-weight: 600; line-height: 1.1 !important; }
     #table2 tr:nth-child(4) td, #table3 tr:nth-child(3) td { height: 100% !important; vertical-align: top !important; text-align: left !important; padding: 6px 8px !important; font-size: 13px !important; line-height: 1.35; }
     #table2 th:first-child, #table2 td:first-child,
     #table3 th:first-child, #table3 td:first-child { width: 58px !important; min-width: 58px !important; max-width: 58px !important; font-size: 13px !important; padding: 2px 3px !important; }
-
     .vps-archive-list { display: none; flex: 1; min-height: 0; flex-direction: column; gap: 8px; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 2px 2px 6px; touch-action: pan-y; }
     .vps-archive-card { background: #ffffff; border: 1.5px solid #d5dbe3; border-left: 4px solid #d97706; border-radius: 10px; padding: 9px 11px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05); flex-shrink: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color 0.16s ease, box-shadow 0.16s ease; }
     .vps-archive-card.expanded { border-color: #f59e0b; box-shadow: 0 3px 10px rgba(217, 119, 6, 0.14); }
@@ -99,7 +97,7 @@
     #scroll1 { flex: 1; min-height: 0; }
     #table1 { height: 100%; min-height: 100%; }
     #table1 td { padding: 8px 4px; height: 36px; }
-        table { border-collapse: separate; border-spacing: 0; width: max-content; font-family: Arial, sans-serif; font-size: 13px; }
+    table { border-collapse: separate; border-spacing: 0; width: max-content; font-family: Arial, sans-serif; font-size: 13px; }
     th, td { border-right: 1px solid #80868b; border-bottom: 1px solid #80868b; padding: 5px 4px; width: 100px; min-width: 100px; max-width: 100px; white-space: pre-line; word-break: break-word; font-family: Arial, sans-serif; font-size: 13px; background: #fcfcfd; text-align: center; vertical-align: middle; }
     th:not(:first-child), td:not(:first-child) { will-change: transform; }
     th { background: #eef1f5; position: -webkit-sticky; position: sticky; top: 0; z-index: 6; font-weight: bold; border-bottom: 2px solid #5f6368; line-height: 1.35; }
@@ -113,7 +111,6 @@
     #table1 tr.spacer-row td:first-child { border-right: 2px solid #5f6368; }
     #table2 th:not(:first-child), #table2 td:not(:first-child), #table3 th:not(:first-child), #table3 td:not(:first-child) { width: calc(100vw - 106px); min-width: calc(100vw - 106px); max-width: calc(100vw - 106px); }
     #table2 tr:nth-child(4) td:first-child, #table3 tr:nth-child(3) td:first-child { text-align: center !important; vertical-align: top !important; padding-top: 10px; }
-
     td.tema-cell { padding: 6px 8px !important; vertical-align: top !important; text-align: left !important; height: 100%; }
     td[contenteditable="true"]:focus { outline: 2px solid #1a73e8; outline-offset: -2px; background-color: #ffffff !important; }
     body.apk-mode .last-updated-date { font-size: 18px; }
@@ -262,7 +259,7 @@
   <script>
     (function () {
       var s = document.createElement('script');
-            var base = 'app.js?v=80';
+      var base = 'app.js?v=82';
 
       s.src = navigator.onLine ? (base + '&t=' + Date.now()) : base;
       s.onerror = function () {
