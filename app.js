@@ -142,8 +142,7 @@ function renderVpsArchiveList() {
     dateSpan.textContent = rawDate.replace(/\n/g, ' ').replace(/\s*воскресенье/i, ' (воскресенье)') || 'Без даты';
     header.appendChild(dateSpan);
 
-        if (rawWho && !isWeekTab) {
-
+    if (rawWho && !isWeekTab) {
       const whoSpan = document.createElement('span');
       whoSpan.className = 'vps-archive-who';
       whoSpan.textContent = rawWho;
@@ -189,6 +188,7 @@ function renderVpsArchiveList() {
 
   listEl.scrollTop = prevScrollTop;
 }
+
 function updateVpsTabsUI() {
   const weekBtn = document.getElementById('vpsTabWeekBtn');
   const sunBtn = document.getElementById('vpsTabSunBtn');
@@ -258,7 +258,6 @@ function syncVpsViewContainers() {
     updateVpsNavUI();
   }
 }
-
 function applyVpsArchiveState(enabled) {
   const activeEl = document.activeElement;
   if (activeEl && activeEl.isContentEditable) {
@@ -337,6 +336,7 @@ function updateEditToggleUI() {
     if (group) group.classList.toggle('active', active);
   });
 }
+
 function applyEditModeState(tableIndex, enabled) {
   if (tableIndex === 1) isEditEnabled1 = enabled;
   else if (tableIndex === 2) isEditEnabled2 = enabled;
@@ -499,16 +499,16 @@ function getCurrentWeekLabel(tableIndex) {
 function formatMondayToSundaySubHeader(mondayText) {
   const clean = String(mondayText || '').trim().toLowerCase();
   const m = clean.match(/^(\d{1,2})\s+([а-яё]+)/);
-  if (!m) return String(mondayText || '').replace(/\s*воскресенье/i, '\nвоскресенье');
+  if (!m) return String(mondayText || '').replace(/\s*воскресенье/gi, '').trim();
   const day = parseInt(m[1], 10);
   const monthIdx = MONTHS_RU.indexOf(m[2]);
-  if (monthIdx === -1) return mondayText;
+  if (monthIdx === -1) return String(mondayText || '').replace(/\s*воскресенье/gi, '').trim();
   const now = new Date();
   let year = now.getFullYear();
   if (now.getMonth() >= 10 && monthIdx <= 1) year += 1;
   else if (now.getMonth() <= 1 && monthIdx >= 10) year -= 1;
   const sunDate = new Date(year, monthIdx, day + 6);
-  return `${sunDate.getDate()} ${MONTHS_RU[sunDate.getMonth()]}\nвоскресенье`;
+  return `${sunDate.getDate()} ${MONTHS_RU[sunDate.getMonth()]}`;
 }
 function renderTable(tableId, rows, tableIndex) {
   const table = document.getElementById(tableId);
@@ -607,7 +607,7 @@ function renderTable(tableId, rows, tableIndex) {
     swapRaspAndZakl(1, mappedRows.length);
   }
 
-    mappedRows.forEach(({ row, origIdx }, visualIdx) => {
+  mappedRows.forEach(({ row, origIdx }, visualIdx) => {
     if (tableIndex === 3 && origIdx === 1) return;
     const tr = document.createElement('tr');
     const isSpacer = (tableIndex === 1 && origIdx === 15), isSubHeader = (tableIndex === 1 && origIdx === 16);
@@ -647,8 +647,9 @@ function renderTable(tableId, rows, tableIndex) {
           clearTimeout(cellTimer);
           const newVal = cell.innerText.replace(/\r\n/g, '\n').replace(/\n$/, '');
           if (newVal !== currentSavedVal) {
+            const wasEmpty = currentSavedVal.trim() === '';
             currentSavedVal = newVal;
-            saveCell(tableIndex, origIdx, cIdx, newVal, cell, false);
+            saveCell(tableIndex, origIdx, cIdx, newVal, cell, false, wasEmpty);
           }
         };
         cell.addEventListener('input', () => {
@@ -744,7 +745,7 @@ function initColumnSnap(scrollId, tableId) {
   }, { passive: true });
 }
 
-function saveCell(tableIndex, rowIndex, colIndex, value, cellElement, isArchive) {
+function saveCell(tableIndex, rowIndex, colIndex, value, cellElement, isArchive, wasEmpty) {
   const tableEditFlag = tableIndex === 1
     ? isEditEnabled1
     : (tableIndex === 3 ? isEditEnabled3 : isEditEnabled2);
@@ -752,7 +753,9 @@ function saveCell(tableIndex, rowIndex, colIndex, value, cellElement, isArchive)
   const status = document.getElementById('syncStatus');
   status.textContent = 'Сохранение...';
   const localStamp = formatClientStamp();
-  if (cellElement && tableIndex === 1 && !isArchive) cellElement.classList.add('edited-cell');
+  if (cellElement && tableIndex === 1 && !isArchive && !wasEmpty) {
+    cellElement.classList.add('edited-cell');
+  }
   if (cachedData) {
     let targetTable;
     if (isArchive) {
@@ -769,7 +772,11 @@ function saveCell(tableIndex, rowIndex, colIndex, value, cellElement, isArchive)
       if (!isArchive) {
         const hKey = normalizeHeaderKey((targetTable.at(0) || []).at(colIndex));
         if (!cachedData.recentEdits) cachedData.recentEdits = {};
-        cachedData.recentEdits[`${tableIndex}_${rowIndex}_${hKey}`] = Date.now() + 14 * 24 * 60 * 60 * 1000;
+        if (!wasEmpty) {
+          cachedData.recentEdits[`${tableIndex}_${rowIndex}_${hKey}`] = Date.now() + 14 * 24 * 60 * 60 * 1000;
+        } else {
+          delete cachedData.recentEdits[`${tableIndex}_${rowIndex}_${hKey}`];
+        }
       }
       renderLastUpdated(localStamp);
       try { localStorage.setItem(CACHE_KEY, JSON.stringify(cachedData)); } catch (e) {}
