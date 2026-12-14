@@ -643,13 +643,13 @@ function renderTable(tableId, rows, tableIndex) {
         cell.contentEditable = 'true';
         let cellTimer = null;
         let currentSavedVal = String(cellVal);
+        const initiallyEmpty = currentSavedVal.trim() === '';
         const commitCell = () => {
           clearTimeout(cellTimer);
           const newVal = cell.innerText.replace(/\r\n/g, '\n').replace(/\n$/, '');
           if (newVal !== currentSavedVal) {
-            const wasEmpty = currentSavedVal.trim() === '';
             currentSavedVal = newVal;
-            saveCell(tableIndex, origIdx, cIdx, newVal, cell, false, wasEmpty);
+            saveCell(tableIndex, origIdx, cIdx, newVal, cell, false, initiallyEmpty);
           }
         };
         cell.addEventListener('input', () => {
@@ -753,8 +753,14 @@ function saveCell(tableIndex, rowIndex, colIndex, value, cellElement, isArchive,
   const status = document.getElementById('syncStatus');
   status.textContent = 'Сохранение...';
   const localStamp = formatClientStamp();
-  if (cellElement && tableIndex === 1 && !isArchive && !wasEmpty) {
-    cellElement.classList.add('edited-cell');
+  const isNowEmpty = String(value || '').trim() === '';
+
+  if (cellElement && tableIndex === 1 && !isArchive) {
+    if (wasEmpty || isNowEmpty) {
+      cellElement.classList.remove('edited-cell');
+    } else {
+      cellElement.classList.add('edited-cell');
+    }
   }
   if (cachedData) {
     let targetTable;
@@ -772,7 +778,7 @@ function saveCell(tableIndex, rowIndex, colIndex, value, cellElement, isArchive,
       if (!isArchive) {
         const hKey = normalizeHeaderKey((targetTable.at(0) || []).at(colIndex));
         if (!cachedData.recentEdits) cachedData.recentEdits = {};
-        if (!wasEmpty) {
+        if (!wasEmpty && !isNowEmpty) {
           cachedData.recentEdits[`${tableIndex}_${rowIndex}_${hKey}`] = Date.now() + 14 * 24 * 60 * 60 * 1000;
         } else {
           delete cachedData.recentEdits[`${tableIndex}_${rowIndex}_${hKey}`];
@@ -820,7 +826,8 @@ function saveCell(tableIndex, rowIndex, colIndex, value, cellElement, isArchive,
       rowIndex: rowIndex,
       colIndex: colIndex,
       value: value,
-      isArchive: Boolean(isArchive)
+      isArchive: Boolean(isArchive),
+      wasEmpty: Boolean(wasEmpty)
     })
   }).then(() => onSaved(null)).catch(onError);
 }
