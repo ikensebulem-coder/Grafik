@@ -496,20 +496,6 @@ function getCurrentWeekLabel(tableIndex) {
   return `${targetDate.getDate()} ${MONTHS_RU.at(targetDate.getMonth())}`;
 }
 
-function formatMondayToSundaySubHeader(mondayText) {
-  const clean = String(mondayText || '').trim().toLowerCase();
-  const m = clean.match(/^(\d{1,2})\s+([а-яё]+)/);
-  if (!m) return String(mondayText || '').replace(/\s*воскресенье/i, '\nвоскресенье');
-  const day = parseInt(m[1], 10);
-  const monthIdx = MONTHS_RU.indexOf(m[2]);
-  if (monthIdx === -1) return mondayText;
-  const now = new Date();
-  let year = now.getFullYear();
-  if (now.getMonth() >= 10 && monthIdx <= 1) year += 1;
-  else if (now.getMonth() <= 1 && monthIdx >= 10) year -= 1;
-  const sunDate = new Date(year, monthIdx, day + 6);
-  return `${sunDate.getDate()} ${MONTHS_RU[sunDate.getMonth()]}\nвоскресенье`;
-}
 function renderTable(tableId, rows, tableIndex) {
   const table = document.getElementById(tableId);
   if (!table) return -1;
@@ -538,7 +524,7 @@ function renderTable(tableId, rows, tableIndex) {
           normalizedRows[0].push(`По группам\nс ${pad(m.getDate())} по ${pad(s.getDate())} ${MONTHS_RU[s.getMonth()]}`);
         } else {
           const s = new Date(baseMon.getFullYear(), baseMon.getMonth(), baseMon.getDate() + 6 + i * 7);
-          normalizedRows[0].push(`${s.getDate()} ${MONTHS_RU[s.getMonth()]}\nвоскресенье`);
+          normalizedRows[0].push(`${s.getDate()} ${MONTHS_RU[s.getMonth()]}`);
         }
       }
     }
@@ -607,7 +593,7 @@ function renderTable(tableId, rows, tableIndex) {
     swapRaspAndZakl(1, mappedRows.length);
   }
 
-    mappedRows.forEach(({ row, origIdx }, visualIdx) => {
+  mappedRows.forEach(({ row, origIdx }, visualIdx) => {
     if (tableIndex === 3 && origIdx === 1) return;
     const tr = document.createElement('tr');
     const isSpacer = (tableIndex === 1 && origIdx === 15), isSubHeader = (tableIndex === 1 && origIdx === 16);
@@ -623,11 +609,7 @@ function renderTable(tableId, rows, tableIndex) {
       const cell = document.createElement(visualIdx === 0 ? 'th' : 'td');
       let formattedVal = cellVal;
       if (visualIdx === 0 && cIdx > 0) {
-        formattedVal = String(cellVal).replace(/\s*воскресенье/i, '\nвоскресенье');
-      } else if (isSubHeader && cIdx > 0) {
-        formattedVal = formatMondayToSundaySubHeader(cellVal);
-      } else if (isSubHeader && cIdx === 0) {
-        formattedVal = 'Воскресенье';
+        formattedVal = String(cellVal).replace(/\s*воскресенье/i, '');
       }
       if (isVpsTable && visualIdx === 0 && cIdx === 0) formattedVal = 'ВПС';
       if (visualIdx === 0 && cIdx > 0 && String(cellVal).includes(currentWeekLabel)) activeCol = cIdx;
@@ -642,13 +624,17 @@ function renderTable(tableId, rows, tableIndex) {
       if (canEdit && origIdx > 0 && !isSpacer && !isSubHeader) {
         cell.contentEditable = 'true';
         let cellTimer = null;
-        let currentSavedVal = String(cellVal);
+        let currentSavedVal = String(cellVal).trim();
         const commitCell = () => {
           clearTimeout(cellTimer);
           const newVal = cell.innerText.replace(/\r\n/g, '\n').replace(/\n$/, '');
           if (newVal !== currentSavedVal) {
+            const wasEmpty = currentSavedVal === '';
             currentSavedVal = newVal;
-            saveCell(tableIndex, origIdx, cIdx, newVal, cell, false);
+            saveCell(tableIndex, origIdx, cIdx, newVal, wasEmpty ? null : cell, false);
+            if (tableIndex === 1 && !wasEmpty) {
+              cell.classList.add('edited-cell');
+            }
           }
         };
         cell.addEventListener('input', () => {
