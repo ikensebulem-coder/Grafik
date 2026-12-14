@@ -1,27 +1,473 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
-    <meta charset="utf-8">
-    <title>Расписание</title>
-    <link rel="stylesheet" href="app.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>График</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#ffffff">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f8f9fa;
+      color: #202124;
+      overflow-x: hidden;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: #ffffff;
+      border-bottom: 1px solid #dadce0;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .header-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #202124;
+    }
+    .sync-status {
+      font-size: 12px;
+      font-weight: 500;
+      color: #1a73e8;
+      text-align: right;
+      white-space: pre-line;
+      line-height: 1.2;
+    }
+    .header-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .control-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid #dadce0;
+      background: #ffffff;
+      color: #3c4043;
+      border-radius: 18px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .btn:active {
+      background-color: #f1f3f4;
+    }
+    .btn.active {
+      background-color: #e8f0fe;
+      border-color: #1a73e8;
+      color: #1a73e8;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .last-updated-bar {
+      padding: 6px 12px;
+      background: #fff;
+      border-bottom: 1px solid #e8eaed;
+      font-size: 12px;
+      color: #5f6368;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .viewer-hint {
+      display: none;
+      padding: 8px 12px;
+      background: #fef7e0;
+      color: #b06000;
+      font-size: 12px;
+      border-bottom: 1px solid #feefc3;
+    }
+    .table-scroll {
+      width: 100%;
+      overflow: hidden;
+      background: #ffffff;
+      position: relative;
+    }
+    table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: max-content;
+      table-layout: fixed;
+    }
+    th, td {
+      border-right: 1px solid #dadce0;
+      border-bottom: 1px solid #dadce0;
+      padding: 8px 10px;
+      font-size: 13px;
+      line-height: 1.35;
+      vertical-align: middle;
+      white-space: pre-wrap;
+      word-break: break-word;
+      width: 185px;
+      min-width: 185px;
+      max-width: 185px;
+      background: #ffffff;
+    }
+    th:first-child, td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+      width: 125px;
+      min-width: 125px;
+      max-width: 125px;
+      font-weight: 500;
+      background: #f8f9fa;
+      border-right: 2px solid #dadce0;
+    }
+    th {
+      background: #f1f3f4;
+      font-weight: 600;
+      text-align: center;
+      color: #202124;
+      z-index: 5;
+    }
+    th:first-child {
+      z-index: 15;
+      background: #e8eaed;
+    }
+    tr.beige-row td {
+      background-color: #fdf6e7;
+    }
+    tr.beige-row td:first-child {
+      background-color: #f7eed9;
+    }
+    tr.spacer-row td {
+      height: 14px;
+      padding: 0;
+      background-color: #e8eaed !important;
+    }
+    tr.sub-header-row td {
+      font-weight: 600;
+      background-color: #f1f3f4 !important;
+      color: #202124;
+    }
+    td.edited-cell {
+      background-color: #e6f4ea !important;
+    }
+    td.tema-cell {
+      vertical-align: top;
+      font-size: 12.5px;
+    }
+    td[contenteditable="true"] {
+      outline: none;
+      box-shadow: inset 0 0 0 1.5px #1a73e8;
+      background-color: #ffffff !important;
+    }
+
+    /* Нижняя шторка ВПС */
+    .vps-sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .vps-sheet.open {
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .vps-header {
+      padding: 10px 12px;
+      border-bottom: 1px solid #dadce0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ffffff;
+    }
+    .vps-tabs {
+      display: flex;
+      gap: 6px;
+    }
+    .vps-edit-bar {
+      padding: 8px 12px;
+      border-bottom: 1px solid #e8eaed;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8f9fa;
+    }
+    .vps-body {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .vps-nav-bar {
+      padding: 10px 12px;
+      border-top: 1px solid #dadce0;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .vps-nav-bar .btn {
+      flex: 1;
+      padding: 8px 12px;
+    }
+
+    /* Архив ВПС */
+    .vps-archive-list {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      overflow-y: auto;
+      flex: 1;
+      background: #f8f9fa;
+    }
+    .vps-archive-empty {
+      text-align: center;
+      color: #5f6368;
+      padding: 24px 12px;
+      font-size: 14px;
+    }
+    .vps-archive-card {
+      background: #ffffff;
+      border: 1px solid #dadce0;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .vps-archive-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: #5f6368;
+    }
+    .vps-archive-date {
+      font-weight: 600;
+      color: #1a73e8;
+    }
+    .vps-archive-who {
+      font-weight: 500;
+      color: #3c4043;
+    }
+    .vps-archive-topic-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .vps-archive-topic {
+      font-size: 14px;
+      font-weight: 600;
+      color: #202124;
+    }
+    .vps-archive-topic.empty {
+      color: #80868b;
+      font-weight: 400;
+    }
+    .vps-archive-chevron {
+      font-size: 14px;
+      color: #5f6368;
+      transition: transform 0.2s;
+    }
+    .vps-archive-card.expanded .vps-archive-chevron {
+      transform: rotate(180deg);
+    }
+    .vps-archive-details {
+      display: none;
+      padding-top: 8px;
+      margin-top: 4px;
+      border-top: 1px solid #f1f3f4;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #3c4043;
+      white-space: pre-wrap;
+    }
+    .vps-archive-card.expanded .vps-archive-details {
+      display: block;
+    }
+    .vps-archive-details-empty {
+      color: #80868b;
+      font-style: italic;
+    }
+
+    /* Модальные окна */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(32, 33, 36, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    }
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #202124;
+    }
+    .modal-text {
+      font-size: 14px;
+      color: #5f6368;
+      line-height: 1.4;
+    }
+    .modal-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #dadce0;
+      border-radius: 10px;
+      font-size: 16px;
+      text-align: center;
+      letter-spacing: 4px;
+      outline: none;
+    }
+    .modal-input:focus {
+      border-color: #1a73e8;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .btn-primary {
+      background: #1a73e8;
+      border-color: #1a73e8;
+      color: #ffffff;
+    }
+  </style>
 </head>
 <body>
-    <header>
-        <!-- Заголовок дня без дублирования -->
-        <h1 id="day-title"></h1>
-    </header>
-    <table id="schedule-table">
-        <thead>
-            <tr>
-                <th>День недели</th>
-                <th>Дата</th>
-                <th>Событие</th>
-            </tr>
-        </thead>
-        <tbody>
-            <!-- Данные -->
-        </tbody>
-    </table>
-    <script src="app.js"></script>
+  <header>
+    <div class="header-top">
+      <div class="header-title">График</div>
+      <div id="syncStatus" class="sync-status">В сети</div>
+    </div>
+    <div class="header-controls">
+      <button type="button" class="btn" onclick="openVpsSheet()">ВПС</button>
+      <div id="editControlGroup" class="control-group">
+        <button id="editToggleBtn" type="button" class="btn" role="switch" aria-checked="false" onclick="toggleEditMode(1)">Редактировать</button>
+      </div>
+      <button id="downloadOfflineBtn" type="button" class="btn" onclick="openDownloadModal()">Скачать копию</button>
+    </div>
+  </header>
+
+  <div id="viewerHint" class="viewer-hint">Автономная копия графика (только для просмотра).</div>
+
+  <div class="last-updated-bar">
+    <span id="lastUpdatedDate"></span>
+    <span id="lastUpdatedNote"></span>
+  </div>
+
+  <div id="scroll1" class="table-scroll">
+    <table id="table1"></table>
+  </div>
+
+  <!-- Шторка ВПС -->
+  <div id="vpsSheet" class="vps-sheet">
+    <div class="vps-header">
+      <div class="vps-tabs" role="tablist">
+        <button id="vpsTabWeekBtn" type="button" class="btn active" role="tab" aria-selected="true" onclick="switchVpsTab('week')">На неделе</button>
+        <button id="vpsTabSunBtn" type="button" class="btn" role="tab" aria-selected="false" onclick="switchVpsTab('sunday')">Воскресенье</button>
+      </div>
+      <button type="button" class="btn" onclick="closeVpsSheet(false)">Закрыть</button>
+    </div>
+
+    <div id="vpsEditBar" class="vps-edit-bar">
+      <div id="vpsEditControlGroup" class="control-group">
+        <button id="vpsEditToggleBtn" type="button" class="btn" role="switch" aria-checked="false" onclick="toggleEditMode(2)">Редактировать</button>
+      </div>
+      <div id="vpsArchiveControlGroup" class="control-group">
+        <button id="vpsArchiveToggleBtn" type="button" class="btn" role="switch" aria-checked="false" onclick="toggleVpsArchive()">Архив</button>
+      </div>
+    </div>
+
+    <div class="vps-body">
+      <div id="scroll3" class="table-scroll">
+        <table id="table3"></table>
+      </div>
+      <div id="scroll2" class="table-scroll" style="display: none;">
+        <table id="table2"></table>
+      </div>
+      <div id="vpsArchiveList" class="vps-archive-list"></div>
+    </div>
+
+    <div id="vpsNavBar" class="vps-nav-bar">
+      <button id="vpsPrevWeekBtn" type="button" class="btn" onclick="stepVpsWeek(-1)">← Пред. неделя</button>
+      <button id="vpsNextWeekBtn" type="button" class="btn" onclick="stepVpsWeek(1)">След. неделя →</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно ввода кода -->
+  <div id="secretModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-title">Режим редактирования</div>
+      <div class="modal-text">Введите код доступа для изменения ячеек:</div>
+      <input id="secretCodeInput" class="modal-input" type="password" inputmode="numeric" maxlength="8" placeholder="****">
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeSecretModal()">Отмена</button>
+        <button type="button" class="btn btn-primary" onclick="submitSecretCode()">Войти</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно скачивания -->
+  <div id="confirmModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-title">Сохранить копию</div>
+      <div class="modal-text">Скачать HTML-файл с текущим расписанием для просмотра без интернета?</div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeDownloadModal()">Отмена</button>
+        <button type="button" class="btn btn-primary" onclick="confirmAndDownload()">Скачать</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js?v=81"></script>
 </body>
 </html>
