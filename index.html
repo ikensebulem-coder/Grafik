@@ -253,13 +253,30 @@
     </div>
     <button type="button" class="vps-pill-btn" onclick="openVpsSheet()">▲ График ВПС</button>
   </div>
-    <script>
+      <script>
     (function () {
+      var jsKey = 'grafik_offline_app_js_v1';
       var s = document.createElement('script');
-      s.src = 'app.js?v=149';
+      s.src = 'app.js?v=150';
+      s.onload = function () {
+        if (navigator.onLine) {
+          fetch('app.js?v=150').then(function (r) { return r.ok ? r.text() : ''; }).then(function (code) {
+            if (code && code.length > 500) {
+              try { localStorage.setItem(jsKey, code); } catch (e) {}
+            }
+          }).catch(function () {});
+        }
+      };
+      s.onerror = function () {
+        try {
+          var savedCode = localStorage.getItem(jsKey);
+          if (savedCode) { (0, eval)(savedCode); }
+        } catch (e) {}
+      };
       document.body.appendChild(s);
     })();
   </script>
+
 
   <div id="maintenanceOverlay" style="display:none; position:fixed; inset:0; background:#f2f4f7; z-index:99999; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;">
     <div style="background:#ffffff; border:2px solid #f59e0b; border-radius:16px; padding:26px 22px; max-width:320px; width:100%; box-shadow:0 8px 24px rgba(0,0,0,0.12);">
