@@ -253,19 +253,14 @@
     </div>
     <button type="button" class="vps-pill-btn" onclick="openVpsSheet()">▲ График ВПС</button>
   </div>
-  <script>
+    <script>
     (function () {
       var s = document.createElement('script');
-      var base = 'app.js?v=148';
-      s.src = navigator.onLine ? (base + '&t=' + Date.now()) : base;
-      s.onerror = function () {
-        var fallback = document.createElement('script');
-        fallback.src = base;
-        document.body.appendChild(fallback);
-      };
+      s.src = 'app.js?v=149';
       document.body.appendChild(s);
     })();
   </script>
+
   <div id="maintenanceOverlay" style="display:none; position:fixed; inset:0; background:#f2f4f7; z-index:99999; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;">
     <div style="background:#ffffff; border:2px solid #f59e0b; border-radius:16px; padding:26px 22px; max-width:320px; width:100%; box-shadow:0 8px 24px rgba(0,0,0,0.12);">
       <div style="font-size:36px; margin-bottom:12px;">🛠️</div>
