@@ -201,18 +201,19 @@
       <div class="vps-verse-text">"Поэтому идите и во всех народах подготавливайте учеников..."</div>
     </div>
     <div class="vps-sheet-handle"></div>
-    <div class="vps-tabs-bar" role="tablist">
-      <button type="button" id="vpsTabWeekBtn" class="vps-tab-btn active" role="tab" aria-selected="true" onclick="switchVpsTab('week')">
+        <div class="vps-tabs-bar" role="tablist">
+      <button type="button" id="vpsTabWeekBtn" class="vps-tab-btn" role="tab" aria-selected="false" onclick="switchVpsTab('week')">
         <span class="vps-tab-title">ВПС на неделе</span>
         <span class="vps-tab-sub">(по группам)</span>
       </button>
-      <button type="button" id="vpsTabSunBtn" class="vps-tab-btn" role="tab" aria-selected="false" onclick="switchVpsTab('sunday')">
+      <button type="button" id="vpsTabSunBtn" class="vps-tab-btn active" role="tab" aria-selected="true" onclick="switchVpsTab('sunday')">
         <span class="vps-tab-title">ВПС в воскресенье</span>
         <span class="vps-tab-sub">(общая)</span>
       </button>
     </div>
-    <div class="scroll-container" id="scroll3"><table id="table3"></table></div>
-    <div class="scroll-container" id="scroll2" style="display: none;"><table id="table2"></table></div>
+    <div class="scroll-container" id="scroll3" style="display: none;"><table id="table3"></table></div>
+    <div class="scroll-container" id="scroll2"><table id="table2"></table></div>
+
     <div id="vpsArchiveList" class="vps-archive-list"></div>
     <div class="vps-sheet-footer" style="gap: 6px; padding-top: 4px;">
       <div id="vpsEditControlGroup" class="edit-control-group bottom-edit-pill">
@@ -257,10 +258,11 @@
     (function () {
       var jsKey = 'grafik_offline_app_js_v1';
       var s = document.createElement('script');
-      s.src = 'app.js?v=150';
+            s.src = 'app.js?v=152';
       s.onload = function () {
         if (navigator.onLine) {
-          fetch('app.js?v=150').then(function (r) { return r.ok ? r.text() : ''; }).then(function (code) {
+          fetch('app.js?v=151').then(function (r) { return r.ok ? r.text() : ''; }).then(function (code) {
+
             if (code && code.length > 500) {
               try { localStorage.setItem(jsKey, code); } catch (e) {}
             }
