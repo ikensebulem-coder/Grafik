@@ -1,8 +1,8 @@
-const CACHE_NAME = 'grafik-dual-offline-v111';
+const CACHE_NAME = 'grafik-dual-offline-v112';
 const ASSETS = [
   './',
   './index.html',
-  './app.js?v=90'
+  './app.js?v=88'
 ];
 
 
