@@ -1,8 +1,8 @@
-const CACHE_NAME = 'grafik-dual-offline-v133';
+const CACHE_NAME = 'grafik-dual-offline-v134';
 const ASSETS = [
   './',
   './index.html',
-  './app.js?v=133'
+  './app.js?v=134'
 ];
 
 self.addEventListener('install', event => {
