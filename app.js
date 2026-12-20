@@ -1026,17 +1026,32 @@ if ('serviceWorker' in navigator) {
   });
 }
 function checkMaintenanceMode() {
-  const isPhoneScreen = window.innerWidth <= 768 || isApkApp;
-  if (!isPhoneScreen || !navigator.onLine || OFFLINE_SNAPSHOT) return;
+  if (!navigator.onLine || OFFLINE_SNAPSHOT) return;
   fetch('./maintenance.json?t=' + Date.now(), { cache: 'no-store' })
     .then(r => r.ok ? r.json() : null)
     .then(cfg => {
+      if (!cfg) return;
+      if (cfg.version) {
+        const verKey = 'grafik_app_ver_v1';
+        let savedVer = '';
+        try { savedVer = localStorage.getItem(verKey) || ''; } catch (e) {}
+        const currentVer = String(cfg.version);
+        if (savedVer !== currentVer) {
+          try { localStorage.setItem(verKey, currentVer); } catch (e) {}
+          const url = new URL(window.location.href);
+          url.searchParams.set('v', currentVer);
+          window.location.replace(url.toString());
+          return;
+        }
+      }
+      const isPhoneScreen = window.innerWidth <= 768 || isApkApp;
       const overlay = document.getElementById('maintenanceOverlay');
-      if (!overlay || !cfg) return;
-      if (cfg.active) {
-        overlay.style.setProperty('display', 'flex', 'important');
-      } else {
-        overlay.style.setProperty('display', 'none', 'important');
+      if (overlay && isPhoneScreen) {
+        if (cfg.active) {
+          overlay.style.setProperty('display', 'flex', 'important');
+        } else {
+          overlay.style.setProperty('display', 'none', 'important');
+        }
       }
     })
     .catch(() => {});
@@ -1046,5 +1061,3 @@ checkMaintenanceMode();
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') checkMaintenanceMode();
 });
-
-
