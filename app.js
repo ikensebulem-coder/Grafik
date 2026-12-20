@@ -16,6 +16,15 @@ const colSliderState = {
   table3: { idx: 0, max: 0 }
 };
 const MONTHS_RU = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const DAYS_RU = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+
+function renderTodayDate() {
+  const els = document.querySelectorAll('.today-date-line');
+  if (!els.length) return;
+  const now = new Date();
+  const text = `Сегодня ${now.getDate()} ${MONTHS_RU[now.getMonth()]}, ${DAYS_RU[now.getDay()]}`;
+  els.forEach(el => { el.textContent = text; });
+}
 
 function normalizeHeaderKey(headerText) { return String(headerText || '').trim().replace(/\s+/g, ' '); }
 
@@ -188,7 +197,6 @@ function renderVpsArchiveList() {
 
   listEl.scrollTop = prevScrollTop;
 }
-
 function updateVpsTabsUI() {
   const weekBtn = document.getElementById('vpsTabWeekBtn');
   const sunBtn = document.getElementById('vpsTabSunBtn');
@@ -258,6 +266,7 @@ function syncVpsViewContainers() {
     updateVpsNavUI();
   }
 }
+
 function applyVpsArchiveState(enabled) {
   const activeEl = document.activeElement;
   if (activeEl && activeEl.isContentEditable) {
@@ -297,7 +306,6 @@ function openSecretModal() {
 function toggleVpsArchive() {
   applyVpsArchiveState(!isVpsArchiveMode);
 }
-
 function updateEditToggleUI() {
   const hidden = Boolean(OFFLINE_SNAPSHOT || isForceReadOnly);
   const active1 = !isViewOnlyMode && isEditEnabled1;
@@ -429,8 +437,8 @@ function submitSecretCode() {
     input.focus();
   }
 }
-
 function openVpsSheet() {
+  renderTodayDate();
   const sheet = document.getElementById('vpsSheet');
   if (!sheet || sheet.classList.contains('open')) return;
   sheet.style.transform = '';
@@ -510,6 +518,7 @@ function formatMondayToSundaySubHeader(mondayText) {
   const sunDate = new Date(year, monthIdx, day + 6);
   return `${sunDate.getDate()} ${MONTHS_RU[sunDate.getMonth()]}`;
 }
+
 function renderTable(tableId, rows, tableIndex) {
   const table = document.getElementById(tableId);
   if (!table) return -1;
@@ -569,7 +578,6 @@ function renderTable(tableId, rows, tableIndex) {
     }
   }
   rows = normalizedRows;
-
   const currentWeekLabel = getCurrentWeekLabel(tableIndex);
   let activeCol = -1;
   const recentEdits = (cachedData && cachedData.recentEdits) ? cachedData.recentEdits : {};
@@ -664,6 +672,7 @@ function renderTable(tableId, rows, tableIndex) {
   });
   return activeCol;
 }
+
 function initColumnSnap(scrollId, tableId) {
   const container = document.getElementById(scrollId);
   const table = document.getElementById(tableId);
@@ -951,6 +960,7 @@ function loadTables() {
       turnOffAllEditModes();
       resetToCurrentWeeks(true);
     } else if (document.visibilityState === 'visible') {
+      renderTodayDate();
       turnOffAllEditModes();
       resetToCurrentWeeks(true);
       if (navigator.onLine) syncWithServer(!!cachedData, false);
@@ -963,6 +973,7 @@ function loadTables() {
 }
 
 function bootApp() {
+  renderTodayDate();
   if (isApkApp) document.body.classList.add('apk-mode');
   initColumnSnap('scroll1', 'table1');
   initColumnSnap('scroll2', 'table2');
