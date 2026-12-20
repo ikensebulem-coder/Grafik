@@ -1,8 +1,8 @@
-const CACHE_NAME = 'grafik-dual-offline-v148';
+const CACHE_NAME = 'grafik-dual-offline-v149';
 const ASSETS = [
   './',
   './index.html',
-  './app.js?v=148'
+  './app.js?v=149'
 ];
 
 self.addEventListener('install', event => {
@@ -35,9 +35,8 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  const req = new Request(event.request, { cache: 'reload' });
   event.respondWith(
-    fetch(req)
+    fetch(event.request)
       .then(response => {
         if (response && response.status === 200 && event.request.method === 'GET') {
           const copy = response.clone();
@@ -45,6 +44,11 @@ self.addEventListener('fetch', event => {
         }
         return response;
       })
-      .catch(() => caches.match(event.request, { ignoreSearch: true }))
+      .catch(() => {
+        if (event.request.mode === 'navigate') {
+          return caches.match('./index.html', { ignoreSearch: true });
+        }
+        return caches.match(event.request, { ignoreSearch: true });
+      })
   );
 });
