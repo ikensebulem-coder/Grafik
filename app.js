@@ -1025,3 +1025,19 @@ if ('serviceWorker' in navigator) {
     }).catch(() => {});
   });
 }
+function checkMaintenanceMode() {
+  if (!navigator.onLine || OFFLINE_SNAPSHOT) return;
+  fetch('./maintenance.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(r => r.ok ? r.json() : null)
+    .then(cfg => {
+      const overlay = document.getElementById('maintenanceOverlay');
+      if (!overlay || !cfg) return;
+      overlay.style.display = (cfg.active && isViewOnlyMode) ? 'flex' : 'none';
+    })
+    .catch(() => {});
+}
+
+checkMaintenanceMode();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') checkMaintenanceMode();
+});
