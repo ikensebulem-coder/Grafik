@@ -1026,14 +1026,18 @@ if ('serviceWorker' in navigator) {
   });
 }
 function checkMaintenanceMode() {
-  const isMobileDevice = isApkApp || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-  if (!isMobileDevice || !navigator.onLine || OFFLINE_SNAPSHOT) return;
+  const isPhoneScreen = window.innerWidth <= 768 || isApkApp;
+  if (!isPhoneScreen || !navigator.onLine || OFFLINE_SNAPSHOT) return;
   fetch('./maintenance.json?t=' + Date.now(), { cache: 'no-store' })
     .then(r => r.ok ? r.json() : null)
     .then(cfg => {
       const overlay = document.getElementById('maintenanceOverlay');
       if (!overlay || !cfg) return;
-      overlay.style.display = cfg.active ? 'flex' : 'none';
+      if (cfg.active) {
+        overlay.style.setProperty('display', 'flex', 'important');
+      } else {
+        overlay.style.setProperty('display', 'none', 'important');
+      }
     })
     .catch(() => {});
 }
@@ -1042,4 +1046,5 @@ checkMaintenanceMode();
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') checkMaintenanceMode();
 });
+
 
