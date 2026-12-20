@@ -96,14 +96,16 @@
     .vps-sheet-footer { padding-top: 8px; flex-shrink: 0; display: flex; justify-content: center; }
     .section { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: transparent; border: none; padding: 0 0 10px 0; margin-bottom: 0; }
     .scroll-container { overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; border: 2px solid #5f6368; border-radius: 10px; position: relative; background: #fcfcfd; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); touch-action: pan-y; }
-    #scroll1 { flex: 1 1 auto; min-height: 0; }
+        #scroll1 { flex: 1 1 auto; min-height: 0; }
     #table1 { height: 100%; min-height: 100%; }
-    #table1 td { padding: 8px 4px; height: 36px; }
+    #table1 td { padding: 2px 3px; height: auto; line-height: 1.15; }
+
     table { border-collapse: separate; border-spacing: 0; width: max-content; font-family: Arial, sans-serif; font-size: 13px; }
     th, td { border-right: 1px solid #80868b; border-bottom: 1px solid #80868b; padding: 5px 4px; width: 100px; min-width: 100px; max-width: 100px; white-space: pre-line; word-break: break-word; font-family: Arial, sans-serif; font-size: 13px; background: #fcfcfd; text-align: center; vertical-align: middle; }
     th:not(:first-child), td:not(:first-child) { will-change: transform; }
     th { background: #eef1f5; position: -webkit-sticky; position: sticky; top: 0; z-index: 6; font-weight: bold; border-bottom: 2px solid #5f6368; line-height: 1.25; }
-    td:first-child, th:first-child { position: -webkit-sticky; position: sticky; left: 0; width: 115px; min-width: 115px; max-width: 115px; padding: 5px 4px; white-space: pre-line; word-break: break-word; font-size: 13px; border-right: 2px solid #5f6368; text-align: center; vertical-align: middle; }
+        td:first-child, th:first-child { position: -webkit-sticky; position: sticky; left: 0; width: 115px; min-width: 115px; max-width: 115px; padding: 2px 4px; white-space: pre-line; word-break: break-word; font-size: 13px; border-right: 2px solid #5f6368; text-align: center; vertical-align: middle; }
+
     td:first-child { z-index: 5; font-weight: 500; background-color: #f9f3e6; border-bottom: 1px solid #80868b; }
     th:first-child { top: 0; z-index: 9; background-color: #eef1f5; color: #202124; border-bottom: 2px solid #5f6368; }
     #table1 tr:first-child th, #table1 tr.sub-header-row td, #table1 tr:first-child th:first-child, #table1 tr.sub-header-row td:first-child { height: 30px !important; min-height: 30px !important; max-height: 30px !important; padding: 2px 3px !important; background-color: #eef1f5; color: #202124; font-size: 12px; font-weight: bold; border-bottom: 2px solid #5f6368; line-height: 1.1; white-space: pre-line; }
@@ -158,10 +160,11 @@
       .vps-pill-bar { left: 6px; right: 6px; bottom: 2px; padding: 3px 0 0; background: #f2f4f7; gap: 6px; }
       .vps-pill-btn { height: 32px; font-size: 13px; padding: 0 10px; }
       .bottom-edit-pill { height: 32px; padding: 0 9px; }
-      th, td { width: 88px; min-width: 88px; max-width: 88px; padding: 4px 2px; }
-      #table1 tr:first-child th, #table1 tr.sub-header-row td, #table1 tr:first-child th:first-child, #table1 tr.sub-header-row td:first-child { height: 28px !important; min-height: 28px !important; max-height: 28px !important; font-size: 11.5px; }
-      #table1 td { padding: 8px 2px; height: 36px; }
-      td:first-child, th:first-child { width: 92px; min-width: 92px; max-width: 92px; padding: 4px 2px; }
+            th, td { width: 88px; min-width: 88px; max-width: 88px; padding: 2px 2px; }
+      #table1 tr:first-child th, #table1 tr.sub-header-row td, #table1 tr:first-child th:first-child, #table1 tr.sub-header-row td:first-child { height: 26px !important; min-height: 26px !important; max-height: 26px !important; font-size: 11.5px; }
+      #table1 td { padding: 2px 2px; height: auto; line-height: 1.15; }
+      td:first-child, th:first-child { width: 92px; min-width: 92px; max-width: 92px; padding: 2px 2px; }
+
       #table2 th:not(:first-child), #table2 td:not(:first-child), #table3 th:not(:first-child), #table3 td:not(:first-child) { width: calc(100vw - 106px); min-width: calc(100vw - 106px); max-width: calc(100vw - 106px); }
     }
   </style>
@@ -258,7 +261,7 @@
   <script>
     (function () {
       var s = document.createElement('script');
-      var base = 'app.js?v=144';
+      var base = 'app.js?v=145';
       s.src = navigator.onLine ? (base + '&t=' + Date.now()) : base;
       s.onerror = function () {
         var fallback = document.createElement('script');
