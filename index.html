@@ -8,9 +8,9 @@
   <title>ВПС</title>
   <style>
     * { box-sizing: border-box; font-family: Arial, sans-serif; }
-        html, body { position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100dvh; min-height: 100%; overflow: hidden; margin: 0; padding: 0; }
+            html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; margin: 0; padding: 0; }
+    body { padding: 48px 12px 2px; background: #f2f4f7; color: #202124; display: flex; flex-direction: column; }
 
-        body { padding: 48px 12px 4px; background: #f2f4f7; color: #202124; display: flex; flex-direction: column; }
 
     .viewer-hint { display: none; background: #fef7e0; border: 1px solid #f9ab00; color: #202124; padding: 10px 12px; border-radius: 6px; margin-bottom: 8px; font-size: 14px; line-height: 1.4; font-weight: bold; text-align: center; flex-shrink: 0; }
     .view-badge { display: none; width: 100%; font-size: 14px; line-height: 1.4; font-weight: bold; color: #174ea6; background: #e8f0fe; border: 2px solid #1a73e8; padding: 8px 12px; border-radius: 6px; text-align: center; margin-bottom: 6px; flex-shrink: 0; }
@@ -98,9 +98,10 @@
     .vps-archive-details-empty { color: #80868b; font-style: italic; font-size: 13px; }
     .vps-archive-empty { margin: auto; text-align: center; color: #5f6368; font-size: 15px; padding: 24px 16px; background: #ffffff; border: 1.5px dashed #cbd2d9; border-radius: 12px; width: 100%; }
     .vps-sheet-footer { padding-top: 8px; flex-shrink: 0; display: flex; justify-content: center; }
-    .section { flex: 1; min-height: 0; display: flex; flex-direction: column; background: transparent; border: none; padding: 0; margin-bottom: 0; }
+        .section { flex: 1 1 auto; min-height: 0; height: 100%; display: flex; flex-direction: column; background: transparent; border: none; padding: 0; margin-bottom: 0; }
     .scroll-container { overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; border: 2px solid #5f6368; border-radius: 10px; position: relative; background: #fcfcfd; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); touch-action: pan-y; }
-    #scroll1 { flex: 1; min-height: 0; }
+    #scroll1 { flex: 1 1 auto; min-height: 0; height: 100%; }
+
     #table1 { height: 100%; min-height: 100%; }
     #table1 td { padding: 8px 4px; height: 36px; }
     table { border-collapse: separate; border-spacing: 0; width: max-content; font-family: Arial, sans-serif; font-size: 13px; }
@@ -126,13 +127,13 @@
     body.apk-mode .switch-thumb { width: 12px; height: 12px; }
     body.apk-mode .edit-switch-wrap.active .switch-thumb { transform: translateX(15px); }
     body.apk-mode .switch-label { font-size: 11px; }
-        body.apk-mode { padding-top: 48px !important; padding-bottom: 4px !important; }
-    body.apk-mode .vps-sheet { padding-top: 4px !important; padding-bottom: 4px !important; }
+            body.apk-mode { padding-top: 48px !important; padding-bottom: 2px !important; }
+    body.apk-mode .vps-sheet { padding-top: 4px !important; padding-bottom: 2px !important; }
     @media (max-width: 600px) {
-      body { padding: 48px 6px 4px !important; background: #f2f4f7; }
-      body.apk-mode { padding-top: 48px !important; padding-bottom: 4px !important; }
+      body { padding: 48px 6px 2px !important; background: #f2f4f7; }
+      body.apk-mode { padding-top: 48px !important; padding-bottom: 2px !important; }
+      .vps-sheet { padding: 4px 6px 2px !important; background: #f5f7fa; }
 
-      .vps-sheet { padding: 4px 6px 16px !important; background: #f5f7fa; }
       .today-date-line { font-size: 11px; padding: 2px 10px; margin-bottom: 4px; }
       .main-top-pills .today-date-line { font-size: 10.5px; padding: 2px 8px; }
       .status-pill { height: 20px; padding: 0 8px; }
@@ -270,7 +271,7 @@
   <script>
     (function () {
       var s = document.createElement('script');
-      var base = 'app.js?v=138';
+      var base = 'app.js?v=139';
 
       s.src = navigator.onLine ? (base + '&t=' + Date.now()) : base;
       s.onerror = function () {
