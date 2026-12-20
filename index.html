@@ -250,20 +250,21 @@
     </div>
   </div>
   <div class="section"><div class="scroll-container" id="scroll1"><table id="table1"></table></div></div>
-  <div class="vps-pill-bar">
-    <button type="button" class="vps-pill-btn" onclick="openVpsSheet()">▲ График ВПС</button>
+    <div class="vps-pill-bar">
     <div id="editControlGroup" class="edit-control-group bottom-edit-pill">
-      <span class="switch-label">Редактировать</span>
+      <span class="switch-label">Ред.</span>
       <div id="editToggleBtn" class="edit-switch-wrap" role="switch" aria-checked="false" onclick="toggleEditMode(1)">
         <span class="switch-track"><span class="switch-thumb"></span></span>
       </div>
     </div>
+    <button type="button" class="vps-pill-btn" onclick="openVpsSheet()">▲ График ВПС</button>
   </div>
+
 
   <script>
     (function () {
       var s = document.createElement('script');
-      var base = 'app.js?v=135';
+      var base = 'app.js?v=136';
 
       s.src = navigator.onLine ? (base + '&t=' + Date.now()) : base;
       s.onerror = function () {
