@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; font-family: Arial, sans-serif; }
     html, body { position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; overflow: hidden; margin: 0; padding: 0; }
-    body { padding: 20px 12px 12px; background: #f2f4f7; color: #202124; display: flex; flex-direction: column; }
+    body { padding: 35px 12px 12px; background: #f2f4f7; color: #202124; display: flex; flex-direction: column; }
     .viewer-hint { display: none; background: #fef7e0; border: 1px solid #f9ab00; color: #202124; padding: 10px 12px; border-radius: 6px; margin-bottom: 8px; font-size: 14px; line-height: 1.4; font-weight: bold; text-align: center; flex-shrink: 0; }
     .view-badge { display: none; width: 100%; font-size: 14px; line-height: 1.4; font-weight: bold; color: #174ea6; background: #e8f0fe; border: 2px solid #1a73e8; padding: 8px 12px; border-radius: 6px; text-align: center; margin-bottom: 6px; flex-shrink: 0; }
     .top-fixed-area { flex-shrink: 0; background: #f2f4f7; z-index: 20; }
@@ -41,7 +41,7 @@
     .vps-pill-btn:active { background: #1557b0; }
     .vps-pill-btn.secondary { width: auto; padding: 0 24px; background: #e8ecf1; color: #202124; box-shadow: none; border: 1px solid #cfd5dd; }
     .vps-pill-btn.secondary:active { background: #dce2ea; }
-    .vps-sheet { display: flex; flex-direction: column; position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; z-index: 9995; background: #f5f7fa; padding: 31px 12px 14px; overflow: hidden; transform: translate3d(0, 100%, 0); visibility: hidden; pointer-events: none; transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.38s; will-change: transform; }
+    .vps-sheet { display: flex; flex-direction: column; position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; z-index: 9995; background: #f5f7fa; padding: 21px 12px 14px; overflow: hidden; transform: translate3d(0, 100%, 0); visibility: hidden; pointer-events: none; transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.38s; will-change: transform; }
     .vps-sheet.open { transform: translate3d(0, 0, 0); visibility: visible; pointer-events: auto; transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s; }
     .today-date-line { text-align: center; font-size: 12.5px; font-weight: bold; color: #3c4043; margin: 0 2px 4px; line-height: 1.15; flex-shrink: 0; }
     body.apk-mode .today-date-line { font-size: 13px; }
@@ -119,12 +119,12 @@
     body.apk-mode .switch-thumb { width: 14px; height: 14px; }
     body.apk-mode .edit-switch-wrap.active .switch-thumb { transform: translateX(16px); }
     body.apk-mode .switch-label { font-size: 12.5px; }
-    body.apk-mode { padding-top: 31px !important; padding-bottom: 16px !important; }
-    body.apk-mode .vps-sheet { padding-top: 31px !important; padding-bottom: 16px !important; }
+    body.apk-mode { padding-top: 35px !important; padding-bottom: 16px !important; }
+    body.apk-mode .vps-sheet { padding-top: 21px !important; padding-bottom: 16px !important; }
     @media (max-width: 600px) {
-      body { padding: 31px 6px 16px !important; background: #f2f4f7; }
-      body.apk-mode { padding-top: 31px !important; padding-bottom: 18px !important; }
-      .vps-sheet { padding: 31px 6px 16px !important; background: #f5f7fa; }
+      body { padding: 35px 6px 16px !important; background: #f2f4f7; }
+      body.apk-mode { padding-top: 35px !important; padding-bottom: 18px !important; }
+      .vps-sheet { padding: 21px 6px 16px !important; background: #f5f7fa; }
       .today-date-line { font-size: 12px; margin-bottom: 4px; }
       .vps-verse-box, .vps-verse-box.main-verse { padding: 4px 10px 4px; margin: 0 2px 4px; border-radius: 14px; }
       .vps-verse-ref, .vps-verse-box.main-verse .vps-verse-ref { font-size: 11px; }
@@ -258,7 +258,7 @@
   <script>
     (function () {
       var s = document.createElement('script');
-      var base = 'app.js?v=90';
+      var base = 'app.js?v=87';
 
       s.src = navigator.onLine ? (base + '&t=' + Date.now()) : base;
       s.onerror = function () {
