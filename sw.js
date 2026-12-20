@@ -1,10 +1,9 @@
-const CACHE_NAME = 'grafik-dual-offline-v117';
+const CACHE_NAME = 'grafik-dual-offline-v118';
 const ASSETS = [
   './',
   './index.html',
-  './app.js?v=95'
+  './app.js?v=91'
 ];
-
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -31,11 +30,10 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
-    const url = event.request.url;
+  const url = event.request.url;
   if (url.includes('/macros/') || url.includes('googleusercontent.com') || url.includes('maintenance.json')) {
     return;
   }
-
 
   const req = new Request(event.request, { cache: 'reload' });
   event.respondWith(
