@@ -7,7 +7,8 @@ let editorSecret = '';
 try { editorSecret = localStorage.getItem(EDITOR_KEY_STORAGE) || ''; } catch (e) {}
 let isViewOnlyMode = (editorSecret !== EXPECTED_SECRET), isForceReadOnly = false;
 let isEditEnabled1 = false, isEditEnabled2 = false, isEditEnabled3 = false;
-let isVpsArchiveMode = false, activeVpsTab = 'week', pendingSecretAction = null;
+let isVpsArchiveMode = false, activeVpsTab = 'sunday', pendingSecretAction = null;
+
 let cachedData = null, isSyncing = false, mainActiveCol = -1, vpsWeekActiveCol = -1, vpsSunActiveCol = -1;
 const expandedArchiveCards = { archive2: {}, archive3: {} };
 const colSliderState = {
@@ -441,7 +442,11 @@ function openVpsSheet() {
   renderTodayDate();
   const sheet = document.getElementById('vpsSheet');
   if (!sheet || sheet.classList.contains('open')) return;
+  activeVpsTab = 'sunday';
+  isEditEnabled2 = false;
+  isEditEnabled3 = false;
   sheet.style.transform = '';
+
   sheet.classList.add('open');
   try { history.pushState({ vpsOpen: true }, ''); } catch (e) {}
   updateVpsTabsUI();
