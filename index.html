@@ -76,7 +76,8 @@
     #table2 tr:nth-child(4) td, #table3 tr:nth-child(3) td { height: 100% !important; vertical-align: top !important; text-align: left !important; padding: 6px 8px !important; font-size: 13px !important; line-height: 1.35; }
     #table2 th:first-child, #table2 td:first-child,
     #table3 th:first-child, #table3 td:first-child { width: 58px !important; min-width: 58px !important; max-width: 58px !important; font-size: 13px !important; padding: 2px 3px !important; }
-    .vps-archive-list { display: none; flex: 1; min-height: 0; flex-direction: column; gap: 8px; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 2px 2px 6px; touch-action: pan-y; }
+    .vps-archive-list { display: none; flex: 1; min-height: 0; flex-direction: column; gap: 8px; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; scroll-behavior: smooth; padding: 2px 2px 6px; touch-action: pan-y; }
+
     .vps-archive-card { background: #ffffff; border: 1.5px solid #d5dbe3; border-left: 4px solid #d97706; border-radius: 10px; padding: 9px 11px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05); flex-shrink: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color 0.16s ease, box-shadow 0.16s ease; }
     .vps-archive-card.expanded { border-color: #f59e0b; box-shadow: 0 3px 10px rgba(217, 119, 6, 0.14); }
     .vps-archive-card-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid #eef1f5; }
@@ -258,10 +259,10 @@
     (function () {
       var jsKey = 'grafik_offline_app_js_v1';
       var s = document.createElement('script');
-            s.src = 'app.js?v=152';
+            s.src = 'app.js?v=153';
       s.onload = function () {
         if (navigator.onLine) {
-          fetch('app.js?v=151').then(function (r) { return r.ok ? r.text() : ''; }).then(function (code) {
+          fetch('app.js?v=153').then(function (r) { return r.ok ? r.text() : ''; }).then(function (code) {
 
             if (code && code.length > 500) {
               try { localStorage.setItem(jsKey, code); } catch (e) {}
