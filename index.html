@@ -8,7 +8,7 @@
   <title>ВПС</title>
   <style>
     * { box-sizing: border-box; font-family: Arial, sans-serif; }
-    html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; margin: 0; padding: 0; }
     body { padding: 48px 12px 2px; background: #f2f4f7; color: #202124; display: flex; flex-direction: column; }
     .viewer-hint { display: none; background: #fef7e0; border: 1px solid #f9ab00; color: #202124; padding: 10px 12px; border-radius: 6px; margin-bottom: 8px; font-size: 14px; line-height: 1.4; font-weight: bold; text-align: center; flex-shrink: 0; }
     .view-badge { display: none; width: 100%; font-size: 14px; line-height: 1.4; font-weight: bold; color: #174ea6; background: #e8f0fe; border: 2px solid #1a73e8; padding: 8px 12px; border-radius: 6px; text-align: center; margin-bottom: 6px; flex-shrink: 0; }
@@ -67,7 +67,7 @@
     .vps-archive-pill .edit-switch-wrap.active .switch-thumb { transform: translateX(14px); }
     .vps-archive-pill .edit-switch-wrap.active .switch-track { background: #1a73e8; }
     .vps-sheet.archive-mode #vpsEditControlGroup { display: none !important; }
-    #scroll2, #scroll3 { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; border-radius: 10px; touch-action: pan-y; }
+    #scroll2, #scroll3 { flex: 1; min-height: 0; overflow-x: auto; overflow-y: auto; -webkit-overflow-scrolling: touch; scroll-snap-type: x mandatory; border-radius: 10px; touch-action: pan-x pan-y; }
     #table2, #table3 { height: 100%; min-height: 100%; }
     #table2 tr:first-child th, #table3 tr:first-child th,
     #table2 tr:first-child th:first-child, #table3 tr:first-child th:first-child { height: 30px !important; min-height: 30px !important; max-height: 30px !important; padding: 1px 4px !important; font-size: 13px !important; line-height: 1.1 !important; vertical-align: middle !important; }
@@ -76,8 +76,7 @@
     #table2 tr:nth-child(4) td, #table3 tr:nth-child(3) td { height: 100% !important; vertical-align: top !important; text-align: left !important; padding: 6px 8px !important; font-size: 13px !important; line-height: 1.35; }
     #table2 th:first-child, #table2 td:first-child,
     #table3 th:first-child, #table3 td:first-child { width: 58px !important; min-width: 58px !important; max-width: 58px !important; font-size: 13px !important; padding: 2px 3px !important; }
-    .vps-archive-list { display: none; flex: 1; min-height: 0; flex-direction: column; gap: 8px; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; scroll-behavior: smooth; padding: 2px 2px 6px; touch-action: pan-y; }
-
+    .vps-archive-list { display: none; flex: 1; min-height: 0; flex-direction: column; gap: 8px; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 2px 2px 6px; touch-action: pan-y; }
     .vps-archive-card { background: #ffffff; border: 1.5px solid #d5dbe3; border-left: 4px solid #d97706; border-radius: 10px; padding: 9px 11px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05); flex-shrink: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color 0.16s ease, box-shadow 0.16s ease; }
     .vps-archive-card.expanded { border-color: #f59e0b; box-shadow: 0 3px 10px rgba(217, 119, 6, 0.14); }
     .vps-archive-card-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid #eef1f5; }
@@ -94,13 +93,15 @@
     .vps-archive-empty { margin: auto; text-align: center; color: #5f6368; font-size: 15px; padding: 24px 16px; background: #ffffff; border: 1.5px dashed #cbd2d9; border-radius: 12px; width: 100%; }
     .vps-sheet-footer { padding-top: 8px; flex-shrink: 0; display: flex; justify-content: center; }
     .section { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: transparent; border: none; padding: 0 0 10px 0; margin-bottom: 0; }
-    .scroll-container { overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; border: 2px solid #5f6368; border-radius: 10px; position: relative; background: #fcfcfd; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); touch-action: pan-y; }
+    .scroll-container { overflow-x: auto; overflow-y: auto; -webkit-overflow-scrolling: touch; scroll-snap-type: x mandatory; border: 2px solid #5f6368; border-radius: 10px; position: relative; background: #fcfcfd; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); touch-action: pan-x pan-y; }
     #scroll1 { flex: 1 1 auto; min-height: 0; }
     #table1 { height: 100%; min-height: 100%; }
     #table1 td { padding: 2px 3px; height: auto; line-height: 1.15; }
     table { border-collapse: separate; border-spacing: 0; width: max-content; font-family: Arial, sans-serif; font-size: 13px; }
     th, td { border-right: 1px solid #80868b; border-bottom: 1px solid #80868b; padding: 5px 4px; width: 100px; min-width: 100px; max-width: 100px; white-space: pre-line; word-break: break-word; font-family: Arial, sans-serif; font-size: 13px; background: #fcfcfd; text-align: center; vertical-align: middle; }
-    th:not(:first-child), td:not(:first-child) { will-change: transform; }
+    th:not(:first-child), td:not(:first-child) { scroll-snap-align: start; }
+    #table1 th:not(:first-child), #table1 td:not(:first-child) { scroll-margin-left: 115px; }
+    #table2 th:not(:first-child), #table2 td:not(:first-child), #table3 th:not(:first-child), #table3 td:not(:first-child) { scroll-margin-left: 58px; }
     th { background: #eef1f5; position: -webkit-sticky; position: sticky; top: 0; z-index: 6; font-weight: bold; border-bottom: 2px solid #5f6368; line-height: 1.25; }
     td:first-child, th:first-child { position: -webkit-sticky; position: sticky; left: 0; width: 115px; min-width: 115px; max-width: 115px; padding: 2px 4px; white-space: pre-line; word-break: break-word; font-size: 13px; border-right: 2px solid #5f6368; text-align: center; vertical-align: middle; }
     td:first-child { z-index: 5; font-weight: 500; background-color: #f9f3e6; border-bottom: 1px solid #80868b; }
@@ -158,6 +159,7 @@
       .vps-pill-btn { height: 32px; font-size: 13px; padding: 0 10px; }
       .bottom-edit-pill { height: 32px; padding: 0 9px; }
       th, td { width: 88px; min-width: 88px; max-width: 88px; padding: 2px 2px; }
+      #table1 th:not(:first-child), #table1 td:not(:first-child) { scroll-margin-left: 92px; }
       #table1 tr:first-child th, #table1 tr.sub-header-row td, #table1 tr:first-child th:first-child, #table1 tr.sub-header-row td:first-child { height: 26px !important; min-height: 26px !important; max-height: 26px !important; font-size: 11.5px; }
       #table1 td { padding: 2px 2px; height: auto; line-height: 1.15; }
       td:first-child, th:first-child { width: 92px; min-width: 92px; max-width: 92px; padding: 2px 2px; }
@@ -165,128 +167,3 @@
     }
   </style>
 </head>
-<body>
-  <div id="viewerHint" class="viewer-hint">Чтобы таблицы прокручивались синхронно, откройте этот файл через любой браузер.</div>
-  <div id="viewBadge" class="view-badge"></div>
-  <div id="confirmModal" class="modal-backdrop" onclick="closeDownloadModal()">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <div class="modal-text">Подтвердите скачивание.</div>
-      <div class="modal-actions">
-        <button type="button" class="modal-btn modal-btn-cancel" onclick="closeDownloadModal()">Отмена</button>
-        <button type="button" class="modal-btn modal-btn-ok" onclick="confirmAndDownload()">ОК</button>
-      </div>
-    </div>
-  </div>
-  <div id="secretModal" class="modal-backdrop" onclick="closeSecretModal()">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <div class="modal-text">Введите код редактора</div>
-      <input type="password" id="secretCodeInput" class="modal-input" inputmode="numeric" placeholder="****">
-      <div class="modal-actions">
-        <button type="button" class="modal-btn modal-btn-cancel" onclick="closeSecretModal()">Отмена</button>
-        <button type="button" class="modal-btn modal-btn-ok" onclick="submitSecretCode()">Войти</button>
-      </div>
-    </div>
-  </div>
-  <div id="vpsSheet" class="vps-sheet">
-    <div class="main-top-pills">
-      <div id="vpsArchiveControlGroup" class="edit-control-group vps-archive-pill">
-        <span class="switch-label">Архив</span>
-        <div id="vpsArchiveToggleBtn" class="edit-switch-wrap" role="switch" aria-checked="false" onclick="toggleVpsArchive()">
-          <span class="switch-track"><span class="switch-thumb"></span></span>
-        </div>
-      </div>
-      <div class="today-date-line"></div>
-    </div>
-    <div class="vps-verse-box">
-      <div class="vps-verse-ref">Матфея 28:19</div>
-      <div class="vps-verse-text">"Поэтому идите и во всех народах подготавливайте учеников..."</div>
-    </div>
-    <div class="vps-sheet-handle"></div>
-        <div class="vps-tabs-bar" role="tablist">
-      <button type="button" id="vpsTabWeekBtn" class="vps-tab-btn" role="tab" aria-selected="false" onclick="switchVpsTab('week')">
-        <span class="vps-tab-title">ВПС на неделе</span>
-        <span class="vps-tab-sub">(по группам)</span>
-      </button>
-      <button type="button" id="vpsTabSunBtn" class="vps-tab-btn active" role="tab" aria-selected="true" onclick="switchVpsTab('sunday')">
-        <span class="vps-tab-title">ВПС в воскресенье</span>
-        <span class="vps-tab-sub">(общая)</span>
-      </button>
-    </div>
-    <div class="scroll-container" id="scroll3" style="display: none;"><table id="table3"></table></div>
-    <div class="scroll-container" id="scroll2"><table id="table2"></table></div>
-
-    <div id="vpsArchiveList" class="vps-archive-list"></div>
-    <div class="vps-sheet-footer" style="gap: 6px; padding-top: 4px;">
-      <div id="vpsEditControlGroup" class="edit-control-group bottom-edit-pill">
-        <span id="vpsEditLabel" class="switch-label">Ред.</span>
-        <div id="vpsEditToggleBtn" class="edit-switch-wrap" role="switch" aria-checked="false" onclick="toggleEditMode(2)">
-          <span class="switch-track"><span class="switch-thumb"></span></span>
-        </div>
-      </div>
-      <button type="button" class="vps-pill-btn secondary" onclick="closeVpsSheet(false)">▼ Свернуть график</button>
-    </div>
-  </div>
-  <div class="top-fixed-area">
-    <div class="main-top-pills">
-      <div class="status-pill"><div id="syncStatus">Загрузка...</div></div>
-      <div class="today-date-line"></div>
-    </div>
-    <div class="vps-verse-box main-verse">
-      <div class="vps-verse-ref">Притчи 21:5</div>
-      <div class="vps-verse-text">"Планы усердных приводят к успеху"</div>
-    </div>
-    <div class="header-bar">
-      <div class="header-left">
-        <span id="lastUpdatedDate" class="last-updated-date"></span>
-        <span id="lastUpdatedNote" class="last-updated-note"></span>
-      </div>
-      <div class="header-right">
-        <button id="downloadOfflineBtn" class="offline-btn" onclick="openDownloadModal()">Скачать для просмотра<br>без интернета</button>
-      </div>
-    </div>
-  </div>
-  <div class="section"><div class="scroll-container" id="scroll1"><table id="table1"></table></div></div>
-  <div class="vps-pill-bar">
-    <div id="editControlGroup" class="edit-control-group bottom-edit-pill">
-      <span class="switch-label">Ред.</span>
-      <div id="editToggleBtn" class="edit-switch-wrap" role="switch" aria-checked="false" onclick="toggleEditMode(1)">
-        <span class="switch-track"><span class="switch-thumb"></span></span>
-      </div>
-    </div>
-    <button type="button" class="vps-pill-btn" onclick="openVpsSheet()">▲ График ВПС</button>
-  </div>
-      <script>
-    (function () {
-      var jsKey = 'grafik_offline_app_js_v1';
-      var s = document.createElement('script');
-            s.src = 'app.js?v=153';
-      s.onload = function () {
-        if (navigator.onLine) {
-          fetch('app.js?v=153').then(function (r) { return r.ok ? r.text() : ''; }).then(function (code) {
-
-            if (code && code.length > 500) {
-              try { localStorage.setItem(jsKey, code); } catch (e) {}
-            }
-          }).catch(function () {});
-        }
-      };
-      s.onerror = function () {
-        try {
-          var savedCode = localStorage.getItem(jsKey);
-          if (savedCode) { (0, eval)(savedCode); }
-        } catch (e) {}
-      };
-      document.body.appendChild(s);
-    })();
-  </script>
-
-
-  <div id="maintenanceOverlay" style="display:none; position:fixed; inset:0; background:#f2f4f7; z-index:99999; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;">
-    <div style="background:#ffffff; border:2px solid #f59e0b; border-radius:16px; padding:26px 22px; max-width:320px; width:100%; box-shadow:0 8px 24px rgba(0,0,0,0.12);">
-      <div style="font-size:36px; margin-bottom:12px;">🛠️</div>
-      <div style="font-size:18px; font-weight:bold; color:#202124; margin-bottom:8px;">Ведутся технические работы</div>
-      <div style="font-size:14px; color:#5f6368; line-height:1.4;">Обновляем график. Пожалуйста, зайдите позже.</div>
-    </div>
-  </div>
-</body>
-</html>
