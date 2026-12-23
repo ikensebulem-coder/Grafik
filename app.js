@@ -16,6 +16,7 @@ const colSliderState = {
   table2: { idx: 0, max: 0 },
   table3: { idx: 0, max: 0 }
 };
+const sliderAnimState = { table1: null, table2: null, table3: null };
 const MONTHS_RU = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 const DAYS_RU = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
 
@@ -48,6 +49,45 @@ function getActiveVpsTableIndex() {
   return activeVpsTab === 'week' ? 3 : 2;
 }
 
+function applyTableOffset(table, offset) {
+  const cells = table.querySelectorAll('th:not(:first-child), td:not(:first-child)');
+  for (let i = 0; i < cells.length; i++) {
+    cells[i].style.transform = `translate3d(-${offset}px, 0, 0)`;
+  }
+}
+
+function animateTableToOffset(tableId, targetOffset, duration) {
+  const table = document.getElementById(tableId);
+  if (!table) return;
+  if (sliderAnimState[tableId] && sliderAnimState[tableId].rafId) {
+    cancelAnimationFrame(sliderAnimState[tableId].rafId);
+  }
+  const startOffset = (sliderAnimState[tableId] && typeof sliderAnimState[tableId].current === 'number')
+    ? sliderAnimState[tableId].current
+    : targetOffset;
+
+  if (duration <= 0 || Math.abs(targetOffset - startOffset) < 0.5) {
+    sliderAnimState[tableId] = { current: targetOffset, rafId: null };
+    applyTableOffset(table, targetOffset);
+    return;
+  }
+
+  const startTime = performance.now();
+  const step = now => {
+    const t = Math.min(1, (now - startTime) / duration);
+    const ease = 1 - Math.pow(1 - t, 3);
+    const current = startOffset + (targetOffset - startOffset) * ease;
+    sliderAnimState[tableId].current = current;
+    applyTableOffset(table, current);
+    if (t < 1) {
+      sliderAnimState[tableId].rafId = requestAnimationFrame(step);
+    } else {
+      sliderAnimState[tableId].rafId = null;
+    }
+  };
+  sliderAnimState[tableId] = { current: startOffset, rafId: requestAnimationFrame(step) };
+}
+
 function setTableColumnIndex(tableId, targetIdx, instant) {
   const table = document.getElementById(tableId);
   const state = colSliderState[tableId];
@@ -66,15 +106,10 @@ function setTableColumnIndex(tableId, targetIdx, instant) {
   const stickyWidth = headers[0].offsetWidth;
   const targetHeader = headers[clamped + 1];
   const offset = targetHeader ? Math.max(0, targetHeader.offsetLeft - stickyWidth) : 0;
-  const cells = table.querySelectorAll('th:not(:first-child), td:not(:first-child)');
-  const transitionVal = instant ? 'none' : 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
-  cells.forEach(cell => {
-    cell.style.transition = transitionVal;
-    cell.style.transform = `translate3d(-${offset}px, 0, 0)`;
-  });
+
+  animateTableToOffset(tableId, offset, instant ? 0 : 420);
   if (tableId === getActiveVpsTableId()) updateVpsNavUI();
 }
-
 function resetToCurrentWeeks(instant) {
   if (mainActiveCol > 0) setTableColumnIndex('table1', mainActiveCol - 1, instant);
   if (!isVpsArchiveMode) {
@@ -100,6 +135,7 @@ function stepVpsWeek(delta) {
   if (!state) return;
   setTableColumnIndex(tableId, state.idx + delta, false);
 }
+
 function renderVpsArchiveList() {
   const listEl = document.getElementById('vpsArchiveList');
   if (!listEl) return;
@@ -402,7 +438,6 @@ function turnOffAllEditModes() {
     }
   }
 }
-
 function toggleEditMode(tableIndex) {
   if (OFFLINE_SNAPSHOT || isForceReadOnly) return;
   if (tableIndex !== 1 && isVpsArchiveMode) return;
@@ -438,6 +473,7 @@ function submitSecretCode() {
     input.focus();
   }
 }
+
 function openVpsSheet() {
   renderTodayDate();
   const sheet = document.getElementById('vpsSheet');
@@ -523,7 +559,6 @@ function formatMondayToSundaySubHeader(mondayText) {
   const sunDate = new Date(year, monthIdx, day + 6);
   return `${sunDate.getDate()} ${MONTHS_RU[sunDate.getMonth()]}`;
 }
-
 function renderTable(tableId, rows, tableIndex) {
   const table = document.getElementById(tableId);
   if (!table) return -1;
@@ -677,13 +712,14 @@ function renderTable(tableId, rows, tableIndex) {
   });
   return activeCol;
 }
-
 function initColumnSnap(scrollId, tableId) {
   const container = document.getElementById(scrollId);
   const table = document.getElementById(tableId);
   if (!container || !table) return;
 
   let startX = 0, startY = 0, lockedAxis = '', baseOffset = 0, isDragging = false;
+  let lastX = 0, lastTime = 0, velocity = 0;
+
   const isThisTableEditing = () => {
     if (tableId === 'table1') return isEditEnabled1;
     if (tableId === 'table3') return isEditEnabled3;
@@ -693,30 +729,53 @@ function initColumnSnap(scrollId, tableId) {
   container.addEventListener('touchstart', e => {
     if (isThisTableEditing() && document.activeElement && container.contains(document.activeElement)) return;
     if (!e.touches.length) return;
-    startX = e.touches[0].clientX;
+    if (sliderAnimState[tableId] && sliderAnimState[tableId].rafId) {
+      cancelAnimationFrame(sliderAnimState[tableId].rafId);
+      sliderAnimState[tableId].rafId = null;
+    }
+    startX = lastX = e.touches[0].clientX;
     startY = e.touches[0].clientY;
+    lastTime = performance.now();
+    velocity = 0;
     lockedAxis = '';
     isDragging = false;
-    const headers = table.querySelectorAll('tr:first-child th');
-    const state = colSliderState[tableId];
-    if (headers.length >= 2 && state) {
-      const stickyWidth = headers[0].offsetWidth;
-      const targetHeader = headers[state.idx + 1];
-      baseOffset = targetHeader ? Math.max(0, targetHeader.offsetLeft - stickyWidth) : 0;
+
+    if (sliderAnimState[tableId] && typeof sliderAnimState[tableId].current === 'number') {
+      baseOffset = sliderAnimState[tableId].current;
     } else {
-      baseOffset = 0;
+      const headers = table.querySelectorAll('tr:first-child th');
+      const state = colSliderState[tableId];
+      if (headers.length >= 2 && state) {
+        const stickyWidth = headers[0].offsetWidth;
+        const targetHeader = headers[state.idx + 1];
+        baseOffset = targetHeader ? Math.max(0, targetHeader.offsetLeft - stickyWidth) : 0;
+      } else {
+        baseOffset = 0;
+      }
     }
   }, { passive: true });
 
   container.addEventListener('touchmove', e => {
     if (!e.touches.length) return;
-    const rawDx = e.touches[0].clientX - startX;
-    const rawDy = e.touches[0].clientY - startY;
-    if (!lockedAxis && (Math.abs(rawDx) > 8 || Math.abs(rawDy) > 8)) {
+    const curX = e.touches[0].clientX;
+    const curY = e.touches[0].clientY;
+    const rawDx = curX - startX;
+    const rawDy = curY - startY;
+
+    if (!lockedAxis && (Math.abs(rawDx) > 6 || Math.abs(rawDy) > 6)) {
       lockedAxis = Math.abs(rawDx) > Math.abs(rawDy) ? 'x' : 'y';
     }
     if (lockedAxis !== 'x') return;
     if (isThisTableEditing() && document.activeElement && container.contains(document.activeElement)) return;
+
+    const now = performance.now();
+    const dt = now - lastTime;
+    if (dt > 0) {
+      velocity = (curX - lastX) / dt;
+    }
+    lastX = curX;
+    lastTime = now;
+
     isDragging = true;
     const headers = table.querySelectorAll('tr:first-child th');
     const state = colSliderState[tableId];
@@ -729,26 +788,37 @@ function initColumnSnap(scrollId, tableId) {
     let nextOffset = baseOffset - rawDx;
     if (nextOffset < 0) nextOffset = nextOffset * 0.25;
     else if (nextOffset > maxOffset) nextOffset = maxOffset + (nextOffset - maxOffset) * 0.25;
-    const cells = table.querySelectorAll('th:not(:first-child), td:not(:first-child)');
-    cells.forEach(cell => {
-      cell.style.transition = 'none';
-      cell.style.transform = `translate3d(-${nextOffset}px, 0, 0)`;
-    });
+
+    sliderAnimState[tableId] = { current: nextOffset, rafId: null };
+    applyTableOffset(table, nextOffset);
   }, { passive: true });
 
-  container.addEventListener('touchend', e => {
+  container.addEventListener('touchend', () => {
     if (isThisTableEditing() && document.activeElement && container.contains(document.activeElement)) return;
     if (lockedAxis !== 'x' && !isDragging) return;
-    const touch = e.changedTouches && e.changedTouches[0];
-    const state = colSliderState[tableId];
-    if (!touch || !state) return;
-    const dx = touch.clientX - startX;
-    let nextIdx = state.idx;
-    if (Math.abs(dx) >= 24) {
-      nextIdx = dx < 0 ? state.idx + 1 : state.idx - 1;
-    }
     isDragging = false;
-    setTableColumnIndex(tableId, nextIdx, false);
+
+    const headers = table.querySelectorAll('tr:first-child th');
+    const state = colSliderState[tableId];
+    if (headers.length < 2 || !state) return;
+
+    const stickyWidth = headers[0].offsetWidth;
+    const currentOffset = (sliderAnimState[tableId] && typeof sliderAnimState[tableId].current === 'number')
+      ? sliderAnimState[tableId].current
+      : baseOffset;
+
+    const projectedOffset = currentOffset - velocity * 180;
+    let bestIdx = 0;
+    let minDiff = Infinity;
+    for (let i = 1; i < headers.length; i++) {
+      const colOffset = Math.max(0, headers[i].offsetLeft - stickyWidth);
+      const diff = Math.abs(colOffset - projectedOffset);
+      if (diff < minDiff) {
+        minDiff = diff;
+        bestIdx = i - 1;
+      }
+    }
+    setTableColumnIndex(tableId, bestIdx, false);
   }, { passive: true });
 
   window.addEventListener('resize', () => {
@@ -1030,6 +1100,7 @@ if ('serviceWorker' in navigator) {
     }).catch(() => {});
   });
 }
+
 function checkMaintenanceMode() {
   if (!navigator.onLine || OFFLINE_SNAPSHOT) return;
   fetch('./maintenance.json?t=' + Date.now(), { cache: 'no-store' })
