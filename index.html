@@ -167,3 +167,124 @@
     }
   </style>
 </head>
+<body>
+  <div id="viewerHint" class="viewer-hint">Чтобы таблицы прокручивались синхронно, откройте этот файл через любой браузер.</div>
+  <div id="viewBadge" class="view-badge"></div>
+  <div id="confirmModal" class="modal-backdrop" onclick="closeDownloadModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-text">Подтвердите скачивание.</div>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-btn-cancel" onclick="closeDownloadModal()">Отмена</button>
+        <button type="button" class="modal-btn modal-btn-ok" onclick="confirmAndDownload()">ОК</button>
+      </div>
+    </div>
+  </div>
+  <div id="secretModal" class="modal-backdrop" onclick="closeSecretModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-text">Введите код редактора</div>
+      <input type="password" id="secretCodeInput" class="modal-input" inputmode="numeric" placeholder="****">
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-btn-cancel" onclick="closeSecretModal()">Отмена</button>
+        <button type="button" class="modal-btn modal-btn-ok" onclick="submitSecretCode()">Войти</button>
+      </div>
+    </div>
+  </div>
+  <div id="vpsSheet" class="vps-sheet">
+    <div class="main-top-pills">
+      <div id="vpsArchiveControlGroup" class="edit-control-group vps-archive-pill">
+        <span class="switch-label">Архив</span>
+        <div id="vpsArchiveToggleBtn" class="edit-switch-wrap" role="switch" aria-checked="false" onclick="toggleVpsArchive()">
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </div>
+      </div>
+      <div class="today-date-line"></div>
+    </div>
+    <div class="vps-verse-box">
+      <div class="vps-verse-ref">Матфея 28:19</div>
+      <div class="vps-verse-text">"Поэтому идите и во всех народах подготавливайте учеников..."</div>
+    </div>
+    <div class="vps-sheet-handle"></div>
+    <div class="vps-tabs-bar" role="tablist">
+      <button type="button" id="vpsTabWeekBtn" class="vps-tab-btn" role="tab" aria-selected="false" onclick="switchVpsTab('week')">
+        <span class="vps-tab-title">ВПС на неделе</span>
+        <span class="vps-tab-sub">(по группам)</span>
+      </button>
+      <button type="button" id="vpsTabSunBtn" class="vps-tab-btn active" role="tab" aria-selected="true" onclick="switchVpsTab('sunday')">
+        <span class="vps-tab-title">ВПС в воскресенье</span>
+        <span class="vps-tab-sub">(общая)</span>
+      </button>
+    </div>
+    <div class="scroll-container" id="scroll3" style="display: none;"><table id="table3"></table></div>
+    <div class="scroll-container" id="scroll2"><table id="table2"></table></div>
+    <div id="vpsArchiveList" class="vps-archive-list"></div>
+    <div class="vps-sheet-footer" style="gap: 6px; padding-top: 4px;">
+      <div id="vpsEditControlGroup" class="edit-control-group bottom-edit-pill">
+        <span id="vpsEditLabel" class="switch-label">Ред.</span>
+        <div id="vpsEditToggleBtn" class="edit-switch-wrap" role="switch" aria-checked="false" onclick="toggleEditMode(2)">
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </div>
+      </div>
+      <button type="button" class="vps-pill-btn secondary" onclick="closeVpsSheet(false)">▼ Свернуть график</button>
+    </div>
+  </div>
+  <div class="top-fixed-area">
+    <div class="main-top-pills">
+      <div class="status-pill"><div id="syncStatus">Загрузка...</div></div>
+      <div class="today-date-line"></div>
+    </div>
+    <div class="vps-verse-box main-verse">
+      <div class="vps-verse-ref">Притчи 21:5</div>
+      <div class="vps-verse-text">"Планы усердных приводят к успеху"</div>
+    </div>
+    <div class="header-bar">
+      <div class="header-left">
+        <span id="lastUpdatedDate" class="last-updated-date"></span>
+        <span id="lastUpdatedNote" class="last-updated-note"></span>
+      </div>
+      <div class="header-right">
+        <button id="downloadOfflineBtn" class="offline-btn" onclick="openDownloadModal()">Скачать для просмотра<br>без интернета</button>
+      </div>
+    </div>
+  </div>
+  <div class="section"><div class="scroll-container" id="scroll1"><table id="table1"></table></div></div>
+  <div class="vps-pill-bar">
+    <div id="editControlGroup" class="edit-control-group bottom-edit-pill">
+      <span class="switch-label">Ред.</span>
+      <div id="editToggleBtn" class="edit-switch-wrap" role="switch" aria-checked="false" onclick="toggleEditMode(1)">
+        <span class="switch-track"><span class="switch-thumb"></span></span>
+      </div>
+    </div>
+    <button type="button" class="vps-pill-btn" onclick="openVpsSheet()">▲ График ВПС</button>
+  </div>
+  <script>
+    (function () {
+      var jsKey = 'grafik_offline_app_js_v1';
+      var s = document.createElement('script');
+      s.src = 'app.js?v=155';
+      s.onload = function () {
+        if (navigator.onLine) {
+          fetch('app.js?v=155').then(function (r) { return r.ok ? r.text() : ''; }).then(function (code) {
+            if (code && code.length > 500) {
+              try { localStorage.setItem(jsKey, code); } catch (e) {}
+            }
+          }).catch(function () {});
+        }
+      };
+      s.onerror = function () {
+        try {
+          var savedCode = localStorage.getItem(jsKey);
+          if (savedCode) { (0, eval)(savedCode); }
+        } catch (e) {}
+      };
+      document.body.appendChild(s);
+    })();
+  </script>
+  <div id="maintenanceOverlay" style="display:none; position:fixed; inset:0; background:#f2f4f7; z-index:99999; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;">
+    <div style="background:#ffffff; border:2px solid #f59e0b; border-radius:16px; padding:26px 22px; max-width:320px; width:100%; box-shadow:0 8px 24px rgba(0,0,0,0.12);">
+      <div style="font-size:36px; margin-bottom:12px;">🛠️</div>
+      <div style="font-size:18px; font-weight:bold; color:#202124; margin-bottom:8px;">Ведутся технические работы</div>
+      <div style="font-size:14px; color:#5f6368; line-height:1.4;">Обновляем график. Пожалуйста, зайдите позже.</div>
+    </div>
+  </div>
+</body>
+</html>
